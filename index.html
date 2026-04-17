@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Set up your brand — Ankorstore</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Work+Sans:wght@700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          poppins: ['Poppins', 'sans-serif'],
+          work: ['"Work Sans"', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'monospace'],
+        },
+        colors: {
+          warm: '#FBF8F3',
+          primary: '#14060A',
+          accent: '#517070',
+          n100: '#F9F9F9',
+          n200: '#F0F0F0',
+          n300: '#E6E6E6',
+          n400: '#B3B3B3',
+          n700: '#808080',
+          n800: '#4D4D4D',
+          error100: '#FEF0F0',
+          error700: '#D41646',
+          lime: '#F8FCE9',
+        },
+      },
+    },
+  };
+</script>
+<style>
+  * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  html, body { font-family: 'Poppins', sans-serif; background: #FBF8F3; color: #14060A; }
+
+  /* Top progress bar — super thin, premium */
+  .top-progress {
+    position: fixed; top: 0; left: 0; height: 2px;
+    background: #14060A; z-index: 100;
+    transition: width 500ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  /* Country pill */
+  .country-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 36px; padding: 0 14px;
+    background: #fff; border: 1px solid #E6E6E6; border-radius: 999px;
+    font-size: 13px; font-weight: 500; color: #14060A;
+    cursor: pointer; transition: all 150ms ease;
+  }
+  .country-pill:hover { border-color: #14060A; }
+  .country-dropdown {
+    position: absolute; top: calc(100% + 8px); left: 0;
+    background: #fff; border: 1px solid #E6E6E6; border-radius: 14px;
+    min-width: 240px; padding: 6px; z-index: 20;
+    box-shadow: 0 16px 40px rgba(20, 6, 10, 0.08), 0 2px 6px rgba(20, 6, 10, 0.04);
+    opacity: 0; visibility: hidden; transform: translateY(-4px);
+    transition: opacity 180ms ease, transform 180ms ease, visibility 180ms;
+  }
+  .country-dropdown.open { opacity: 1; visibility: visible; transform: translateY(0); }
+  .country-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 10px;
+    font-size: 14px; cursor: pointer; transition: background 120ms ease;
+  }
+  .country-item:hover { background: #FBF8F3; }
+  .country-item.selected { background: #FBF8F3; font-weight: 600; color: #517070; }
+  .country-item .check { margin-left: auto; opacity: 0; color: #517070; }
+  .country-item.selected .check { opacity: 1; }
+
+  /* Mono input — the centerpiece */
+  .id-field { position: relative; }
+  .id-input {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 32px; font-weight: 500;
+    letter-spacing: 0.08em; line-height: 48px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid #E6E6E6;
+    width: 100%;
+    padding: 4px 0 8px 0;
+    color: #14060A;
+    transition: border-color 250ms ease;
+  }
+  .id-input::placeholder { color: #D4D4D4; font-weight: 400; }
+  .id-input:focus { outline: none; border-bottom-color: #14060A; }
+  .id-input.verified { border-bottom-color: #517070; }
+  .id-input.error { border-bottom-color: #D41646; }
+  .input-status {
+    position: absolute; right: 0; top: 18px;
+    width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner {
+    width: 20px; height: 20px;
+    border: 2px solid #E6E6E6; border-top-color: #14060A;
+    border-radius: 999px;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes pop-in {
+    0% { transform: scale(0.3); opacity: 0; }
+    60% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .check-badge { animation: pop-in 380ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+  /* Result card — reveals smoothly */
+  .result-card {
+    background: #fff;
+    border: 1px solid #E6E6E6;
+    border-radius: 16px;
+    padding: 24px 28px;
+    opacity: 0;
+    transform: translateY(16px);
+    max-height: 0;
+    overflow: hidden;
+    pointer-events: none;
+    margin-top: 0;
+    transition: opacity 350ms ease, transform 350ms ease, max-height 400ms ease, margin-top 350ms ease, padding 350ms ease;
+    padding-top: 0; padding-bottom: 0;
+  }
+  .result-card.visible {
+    opacity: 1; transform: translateY(0);
+    max-height: 400px;
+    margin-top: 28px;
+    pointer-events: auto;
+    padding: 24px 28px;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    height: 52px; padding: 0 28px;
+    background: #14060A; color: #fff;
+    border-radius: 999px; font-size: 15px; font-weight: 500;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform 150ms ease, background-color 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+    cursor: pointer; border: none;
+    box-shadow: 0 1px 2px rgba(20, 6, 10, 0.04);
+  }
+  .btn-primary:hover:not(:disabled) { background: #000; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(20, 6, 10, 0.18); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { opacity: 0.28; cursor: not-allowed; }
+
+  .btn-ghost {
+    height: 40px; padding: 0 14px;
+    background: transparent; color: #808080;
+    border-radius: 999px; font-size: 13px; font-weight: 500;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: color 150ms ease, background 150ms ease;
+    cursor: pointer; border: none;
+  }
+  .btn-ghost:hover { color: #14060A; background: rgba(20, 6, 10, 0.04); }
+
+  /* Step transitions */
+  .step { transition: opacity 250ms ease; }
+  .step.hidden-step { display: none; }
+
+  /* Review rows */
+  .review-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 0;
+    border-bottom: 1px solid #F0F0F0;
+    cursor: pointer;
+    transition: padding-left 180ms ease;
+  }
+  .review-row:last-child { border-bottom: none; }
+  .review-row:hover { padding-left: 6px; }
+  .review-row .edit-icon { opacity: 0; color: #B3B3B3; transition: opacity 150ms ease, color 150ms ease; flex-shrink: 0; margin-left: 16px; }
+  .review-row:hover .edit-icon { opacity: 1; }
+  .review-row:hover .edit-icon:hover { color: #14060A; }
+  .review-label { font-size: 11px; color: #808080; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; margin-bottom: 4px; }
+  .review-value { font-size: 15px; color: #14060A; font-weight: 500; min-height: 24px; }
+  .review-value input, .review-value select {
+    font-size: 15px; color: #14060A; font-weight: 500;
+    border: none; outline: none; background: transparent; width: 100%;
+    font-family: inherit;
+    padding: 0; margin: 0;
+  }
+
+  /* Success */
+  @keyframes success-in {
+    0% { transform: scale(0.5); opacity: 0; }
+    60% { transform: scale(1.1); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .success-circle { animation: success-in 550ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+  @keyframes draw {
+    to { stroke-dashoffset: 0; }
+  }
+  .check-path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: draw 500ms 200ms ease forwards; }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up-1 { animation: fade-up 500ms 350ms ease forwards; opacity: 0; }
+  .fade-up-2 { animation: fade-up 500ms 480ms ease forwards; opacity: 0; }
+  .fade-up-3 { animation: fade-up 500ms 600ms ease forwards; opacity: 0; }
+
+  /* Tiny utility */
+  .divider-dot { width: 3px; height: 3px; background: #B3B3B3; border-radius: 999px; display: inline-block; vertical-align: middle; }
+</style>
+</head>
+<body class="min-h-screen bg-warm">
+
+  <div id="top-progress" class="top-progress" style="width: 25%"></div>
+
+  <header class="flex items-center justify-between px-[32px] pt-[28px] pb-[20px]">
+    <span class="font-work font-bold text-[20px] tracking-tight text-primary select-none">ankorstore</span>
+    <a href="#" class="font-poppins text-[13px] text-n700 hover:text-primary transition-colors">Save &amp; exit</a>
+  </header>
+
+  <main class="w-full flex justify-center px-[24px] pt-[48px] pb-[120px]">
+
+    <!-- =========================================================== STEP 1 -->
+    <section id="step-1" class="step w-full max-w-[520px] flex flex-col">
+
+      <div class="mb-[40px]">
+        <p class="font-poppins text-[12px] font-semibold tracking-[0.12em] uppercase text-accent mb-[16px]">Step 1 of 4</p>
+        <h1 class="font-poppins font-semibold text-[40px] leading-[48px] text-primary tracking-[-0.02em] mb-[12px]">Let&rsquo;s find your brand.</h1>
+        <p class="font-poppins text-[15px] leading-[24px] text-n800">Enter your registration number and we&rsquo;ll pull your details from the public registry — no paperwork needed.</p>
+      </div>
+
+      <!-- Country -->
+      <div class="relative mb-[36px] self-start" id="country-selector">
+        <button class="country-pill" onclick="toggleCountry(event)" type="button">
+          <span id="country-flag">🇫🇷</span>
+          <span id="country-name">France</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 16 16" fill="#808080"><path d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/></svg>
+        </button>
+        <div class="country-dropdown" id="country-dropdown">
+          <div class="country-item selected" data-code="FR"><span>🇫🇷</span><span>France</span><svg class="check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/></svg></div>
+          <div class="country-item" data-code="GB"><span>🇬🇧</span><span>United Kingdom</span><svg class="check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/></svg></div>
+          <div class="country-item" data-code="DE"><span>🇩🇪</span><span>Germany</span><svg class="check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/></svg></div>
+          <div class="country-item" data-code="IT"><span>🇮🇹</span><span>Italy</span><svg class="check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/></svg></div>
+          <div class="country-item" data-code="ES"><span>🇪🇸</span><span>Spain</span><svg class="check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/></svg></div>
+          <div class="country-item" data-code="NL"><span>🇳🇱</span><span>Netherlands</span><svg class="check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/></svg></div>
+          <div class="country-item" data-code="BE"><span>🇧🇪</span><span>Belgium</span><svg class="check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/></svg></div>
+        </div>
+      </div>
+
+      <!-- ID field -->
+      <div class="id-field">
+        <label class="block text-[12px] font-medium uppercase tracking-[0.08em] text-n700 mb-[14px]" id="id-label">SIREN number</label>
+        <input id="companyId" class="id-input" type="text" autocomplete="off" spellcheck="false" placeholder="852 751 983" oninput="onIdInput()" />
+        <div class="input-status" id="input-status"></div>
+        <p class="mt-[12px] text-[12px] text-n700" id="id-help">9 digits <span class="divider-dot mx-[6px]"></span> issued by INSEE</p>
+      </div>
+
+      <!-- Result card -->
+      <div id="result-card" class="result-card">
+        <div class="flex items-center justify-between mb-[14px]">
+          <div class="flex items-center gap-[6px]">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="#517070"><path d="M2.5 8a5.5 5.5 0 0 1 8.25-4.764.5.5 0 0 0 .5-.866A6.5 6.5 0 1 0 14.5 8a.5.5 0 0 0-1 0 5.5 5.5 0 1 1-11 0"/><path d="M15.354 3.354a.5.5 0 0 0-.708-.708L8 9.293 5.354 6.646a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0z"/></svg>
+            <span class="text-[11px] uppercase tracking-[0.1em] font-semibold text-accent">Verified</span>
+          </div>
+          <span class="text-[11px] text-n400 font-mono" id="r-source">insee.fr</span>
+        </div>
+        <h2 class="font-poppins font-semibold text-[22px] leading-[30px] text-primary mb-[4px]" id="r-name">—</h2>
+        <p class="text-[13px] text-n700 mb-[16px]"><span id="r-legal">—</span> <span class="divider-dot mx-[4px]"></span> <span class="font-mono" id="r-id">—</span></p>
+        <div class="pt-[16px] border-t border-n200">
+          <p class="text-[13px] text-primary leading-[20px]" id="r-address">—</p>
+        </div>
+      </div>
+
+      <!-- Primary action -->
+      <button id="continue-btn" class="btn-primary w-full mt-[36px]" disabled onclick="goStep(2)">
+        Continue
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/></svg>
+      </button>
+
+      <!-- Manual entry (secondary) -->
+      <button class="btn-ghost mx-auto mt-[20px]" onclick="goManual()">Enter details manually instead</button>
+    </section>
+
+
+    <!-- =========================================================== STEP 2 (new): website + auto-import -->
+    <section id="step-3" class="step hidden-step w-full max-w-[520px] flex flex-col">
+
+      <div class="mb-[40px]">
+        <p class="font-poppins text-[12px] font-semibold tracking-[0.12em] uppercase text-accent mb-[16px]">Step 3 of 4</p>
+        <h1 class="font-poppins font-semibold text-[40px] leading-[48px] text-primary tracking-[-0.02em] mb-[12px]">Do you already sell online?</h1>
+        <p class="font-poppins text-[15px] leading-[24px] text-n800">If you have an online shop, we can import your products automatically &mdash; no spreadsheets, no copy-paste. Fastest way to fill your catalogue.</p>
+      </div>
+
+      <!-- Website URL -->
+      <div class="mb-[28px]">
+        <label class="block text-[12px] font-medium uppercase tracking-[0.08em] text-n700 mb-[14px]">Your shop URL</label>
+        <input id="shopUrl" type="url" class="id-input" style="font-size: 22px;" placeholder="https://www.yourshop.com" autocomplete="url" oninput="onShopUrlInput()" />
+        <p class="mt-[12px] text-[12px] text-n700">Shopify, WooCommerce, Prestashop, custom sites &mdash; we detect it all.</p>
+      </div>
+
+      <!-- Primary: import -->
+      <button id="import-btn" class="btn-primary w-full mb-[12px]" onclick="chooseAutoImport()" disabled>
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M6 .278a.77.77 0 0 1 .08.858 7.5 7.5 0 0 0-.878 2.316 7.5 7.5 0 0 0 2.502-1.64.77.77 0 0 1 1.097 1.097 7.5 7.5 0 0 0-1.64 2.502"/><path d="M10.794 3.148a.217.217 0 0 1 .412 0l.387 1.162c.173.518.579.924 1.097 1.097l1.162.387a.217.217 0 0 1 0 .412l-1.162.387a1.73 1.73 0 0 0-1.097 1.097l-.387 1.162a.217.217 0 0 1-.412 0l-.387-1.162A1.73 1.73 0 0 0 9.31 6.593l-1.162-.387a.217.217 0 0 1 0-.412l1.162-.387a1.73 1.73 0 0 0 1.097-1.097z"/></svg>
+        <span>Auto-import my products</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/></svg>
+      </button>
+
+      <!-- Secondary: skip -->
+      <button class="btn-ghost mx-auto" onclick="skipImport()">Skip &mdash; I&rsquo;ll add products manually</button>
+    </section>
+
+    <!-- =========================================================== STEP 3 (review) -->
+    <section id="step-2" class="step hidden-step w-full max-w-[560px] flex flex-col">
+      <div class="mb-[32px]">
+        <p class="font-poppins text-[12px] font-semibold tracking-[0.12em] uppercase text-accent mb-[16px]">Step 2 of 4</p>
+        <h1 class="font-poppins font-semibold text-[40px] leading-[48px] text-primary tracking-[-0.02em] mb-[12px]">Everything correct?</h1>
+        <p class="font-poppins text-[15px] leading-[24px] text-n800">Tap any line to edit.</p>
+      </div>
+
+      <div class="bg-white border border-n300 rounded-[16px] px-[24px]" id="review-card"></div>
+
+      <div class="mt-[36px] flex items-center justify-between">
+        <button class="btn-ghost" onclick="goStep(1)">
+          <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><path d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"/></svg>
+          Back
+        </button>
+        <button class="btn-primary" onclick="goStep(3)">
+          Looks good, continue
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/></svg>
+        </button>
+      </div>
+    </section>
+
+
+    <!-- =========================================================== STEP 3 -->
+    <section id="step-4" class="step hidden-step w-full max-w-[480px] flex flex-col items-center text-center">
+      <div class="success-circle w-[88px] h-[88px] rounded-full bg-lime flex items-center justify-center mb-[32px]">
+        <svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 16 16" fill="none" stroke="#517070" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="check-path" d="M4 8.5 L7 11.5 L12.5 5.5"/></svg>
+      </div>
+      <p class="fade-up-1 font-poppins text-[12px] font-semibold tracking-[0.12em] uppercase text-accent mb-[12px]">Step 4 of 4</p>
+      <h1 class="fade-up-2 font-poppins font-semibold text-[40px] leading-[48px] text-primary tracking-[-0.02em] mb-[12px]">Welcome to Ankorstore<span id="welcome-name"></span>.</h1>
+      <p class="fade-up-3 font-poppins text-[15px] leading-[24px] text-n800 mb-[40px] max-w-[400px]">Your brand is set up. Jump into your dashboard — you&rsquo;ll find a few tasks waiting for you.</p>
+      <a href="dashboard.html" class="fade-up-3 btn-primary px-[40px]" onclick="saveBrandName()">
+        Go to my dashboard
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/></svg>
+      </a>
+    </section>
+
+  </main>
+
+
+  <script>
+    // Reset all task state whenever the user lands on the onboarding entry.
+    // Refreshing this page == starting the flow from scratch.
+    (function resetFlowState() {
+      try {
+        localStorage.removeItem('ankorstore.tasks');
+        localStorage.removeItem('ankorstore.brandName');
+        localStorage.removeItem('ankorstore.autoImport');
+        localStorage.removeItem('ankorstore.shopUrl');
+        localStorage.removeItem('ankorstore.currentService');
+        localStorage.removeItem('ankorstore.onboardingChoice');
+      } catch (e) {}
+    })();
+
+    // Country config
+    const COUNTRY = {
+      FR: { label: 'SIREN number',         placeholder: '852 751 983',   help: '9 digits <span class="divider-dot mx-[6px]"></span> issued by INSEE',  minLen: 9,  vatPrefix: 'FR', source: 'insee.fr',            name: 'France' },
+      GB: { label: 'Company number',       placeholder: '12345678',      help: '8 characters <span class="divider-dot mx-[6px]"></span> Companies House', minLen: 8, vatPrefix: 'GB', source: 'companieshouse.gov.uk', name: 'United Kingdom' },
+      DE: { label: 'Handelsregister-Nr.',  placeholder: 'HRB 123456',    help: 'Commercial register',                                                   minLen: 5,  vatPrefix: 'DE', source: 'handelsregister.de',  name: 'Germany' },
+      IT: { label: 'Partita IVA',          placeholder: '12345678901',   help: '11 digits <span class="divider-dot mx-[6px]"></span> Italian VAT',       minLen: 11, vatPrefix: 'IT', source: 'registroimprese.it',  name: 'Italy' },
+      ES: { label: 'NIF / CIF',            placeholder: 'B12345678',     help: '9 characters <span class="divider-dot mx-[6px]"></span> Spanish tax ID', minLen: 9,  vatPrefix: 'ES', source: 'agenciatributaria.es', name: 'Spain' },
+      NL: { label: 'KvK number',           placeholder: '12345678',      help: '8 digits <span class="divider-dot mx-[6px]"></span> Chamber of Commerce', minLen: 8, vatPrefix: 'NL', source: 'kvk.nl',              name: 'Netherlands' },
+      BE: { label: 'Numéro BCE',           placeholder: '0123.456.789',  help: '10 digits <span class="divider-dot mx-[6px]"></span> BCE / KBO',         minLen: 10, vatPrefix: 'BE', source: 'kbopub.economie.fgov.be', name: 'Belgium' },
+    };
+
+    let currentCountry = 'FR';
+    let brandData = null;
+    let lookupTimer = null;
+
+    // Mock "registry"
+    const MOCK = {
+      '852751983': {
+        name: 'Maison Berthe', legalForm: 'SAS', id: '852 751 983', vat: 'FR63852751983',
+        street: '12 Rue du Faubourg Saint-Antoine', postal: '75011', city: 'Paris', country: 'France',
+        industry: 'Home & Decoration', website: 'https://www.maisonberthe.fr',
+      },
+      '403170601': {
+        name: 'Atelier Marguerite', legalForm: 'SARL', id: '403 170 601', vat: 'FR98403170601',
+        street: '8 Rue Oberkampf', postal: '75011', city: 'Paris', country: 'France',
+        industry: 'Fashion & Accessories', website: '',
+      },
+    };
+
+    // ---------- Country dropdown ----------
+    function toggleCountry(e) {
+      e.stopPropagation();
+      document.getElementById('country-dropdown').classList.toggle('open');
+    }
+    document.addEventListener('click', () => document.getElementById('country-dropdown').classList.remove('open'));
+    document.querySelectorAll('.country-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const code = item.dataset.code;
+        const cfg = COUNTRY[code];
+        currentCountry = code;
+        document.getElementById('country-flag').textContent = item.querySelector('span').textContent;
+        document.getElementById('country-name').textContent = cfg.name;
+        document.querySelectorAll('.country-item').forEach(el => el.classList.toggle('selected', el.dataset.code === code));
+        document.getElementById('country-dropdown').classList.remove('open');
+        document.getElementById('id-label').textContent = cfg.label;
+        document.getElementById('id-help').innerHTML = cfg.help;
+        document.getElementById('companyId').placeholder = cfg.placeholder;
+        document.getElementById('r-source').textContent = cfg.source;
+        resetLookup(true);
+      });
+    });
+
+    // ---------- Lookup ----------
+    function resetLookup(clearInput) {
+      if (clearInput) document.getElementById('companyId').value = '';
+      document.getElementById('input-status').innerHTML = '';
+      document.getElementById('result-card').classList.remove('visible');
+      document.getElementById('continue-btn').disabled = true;
+      document.getElementById('companyId').classList.remove('verified', 'error');
+      brandData = null;
+      clearTimeout(lookupTimer);
+    }
+
+    function onIdInput() {
+      const input = document.getElementById('companyId');
+      const cfg = COUNTRY[currentCountry];
+      const raw = input.value.replace(/[\s.-]/g, '');
+
+      document.getElementById('result-card').classList.remove('visible');
+      document.getElementById('continue-btn').disabled = true;
+      document.getElementById('companyId').classList.remove('verified', 'error');
+      brandData = null;
+      clearTimeout(lookupTimer);
+
+      if (raw.length === 0) {
+        document.getElementById('input-status').innerHTML = '';
+        return;
+      }
+      if (raw.length < cfg.minLen) {
+        // Soft pulse indicator — just spinner once user is actively typing
+        document.getElementById('input-status').innerHTML = '';
+        return;
+      }
+
+      // Trigger auto-lookup
+      document.getElementById('input-status').innerHTML = '<div class="spinner"></div>';
+      lookupTimer = setTimeout(() => performLookup(raw), 700);
+    }
+
+    function performLookup(raw) {
+      const cfg = COUNTRY[currentCountry];
+      const hit = MOCK[raw];
+      const data = hit || {
+        name: currentCountry === 'FR' ? 'Atelier Parisien' : (currentCountry === 'GB' ? 'Camden Makers Ltd' : 'Mustermann GmbH'),
+        legalForm: currentCountry === 'GB' ? 'Ltd' : (currentCountry === 'DE' ? 'GmbH' : (currentCountry === 'IT' ? 'SRL' : 'SAS')),
+        id: formatId(raw, currentCountry),
+        vat: cfg.vatPrefix + raw,
+        street: '24 Rue de Turenne',
+        postal: '75003',
+        city: 'Paris',
+        country: cfg.name,
+        industry: 'Home & Decoration',
+        website: '',
+      };
+
+      brandData = data;
+      document.getElementById('input-status').innerHTML = '<div class="check-badge"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#517070"/><path d="M4.5 8 L7 10.5 L11.5 5.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>';
+      document.getElementById('companyId').classList.add('verified');
+
+      document.getElementById('r-name').textContent = data.name;
+      document.getElementById('r-legal').textContent = data.legalForm;
+      document.getElementById('r-id').textContent = data.id;
+      document.getElementById('r-address').innerHTML = data.street + '<br>' + data.postal + ' ' + data.city + ', ' + data.country;
+      document.getElementById('r-source').textContent = cfg.source;
+      document.getElementById('result-card').classList.add('visible');
+      document.getElementById('continue-btn').disabled = false;
+    }
+
+    function formatId(raw, country) {
+      if (country === 'FR' && raw.length === 9) return raw.slice(0,3) + ' ' + raw.slice(3,6) + ' ' + raw.slice(6);
+      if (country === 'BE' && raw.length === 10) return raw.slice(0,4) + '.' + raw.slice(4,7) + '.' + raw.slice(7);
+      return raw;
+    }
+
+    // ---------- Review ----------
+    const REVIEW_FIELDS = [
+      { key: 'name',      label: 'Brand name' },
+      { key: 'legalForm', label: 'Legal form', type: 'select', options: ['SAS','SARL','SA','EI','Ltd','GmbH','SRL','Other'] },
+      { key: 'id',        label: 'Registration number' },
+      { key: 'vat',       label: 'VAT number' },
+      { key: 'street',    label: 'Street address' },
+      { key: 'postal',    label: 'Postal code' },
+      { key: 'city',      label: 'City' },
+      { key: 'country',   label: 'Country' },
+      { key: 'industry',  label: 'Industry', type: 'select', options: ['Home & Decoration','Food & Drink','Fashion & Accessories','Beauty & Wellbeing','Kids','Stationery & Gifts','Pets','Other'] },
+      { key: 'website',   label: 'Website' },
+    ];
+
+    function renderReview() {
+      const card = document.getElementById('review-card');
+      card.innerHTML = REVIEW_FIELDS.map(f => {
+        const val = brandData[f.key] || '';
+        const shown = val || '<span class="text-n400 font-normal">Add</span>';
+        return `<div class="review-row" data-key="${f.key}">
+          <div class="flex-1 min-w-0">
+            <div class="review-label">${f.label}</div>
+            <div class="review-value">${escapeHtml(val) || '<span class="text-n400 font-normal">Add</span>'}</div>
+          </div>
+          <svg class="edit-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5v-.5h-.5z"/></svg>
+        </div>`;
+      }).join('');
+      card.querySelectorAll('.review-row').forEach(row => {
+        row.addEventListener('click', (e) => {
+          if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+          startEdit(row);
+        });
+      });
+    }
+
+    function startEdit(row) {
+      if (row.classList.contains('editing')) return;
+      const key = row.dataset.key;
+      const field = REVIEW_FIELDS.find(f => f.key === key);
+      row.classList.add('editing');
+      const valEl = row.querySelector('.review-value');
+      const current = brandData[key] || '';
+      let el;
+      if (field.type === 'select') {
+        valEl.innerHTML = `<select>${field.options.map(o => `<option ${o === current ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
+        el = valEl.querySelector('select');
+      } else {
+        valEl.innerHTML = `<input type="text" value="${escapeHtml(current)}">`;
+        el = valEl.querySelector('input');
+      }
+      el.focus();
+      if (el.tagName === 'INPUT') el.setSelectionRange(el.value.length, el.value.length);
+      el.addEventListener('blur', () => finishEdit(row, key, el.value));
+      el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === 'Escape') el.blur(); });
+    }
+
+    function finishEdit(row, key, value) {
+      brandData[key] = value;
+      row.classList.remove('editing');
+      const valEl = row.querySelector('.review-value');
+      valEl.innerHTML = value ? escapeHtml(value) : '<span class="text-n400 font-normal">Add</span>';
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    // ---------- Manual flow ----------
+    function goManual() {
+      const cfg = COUNTRY[currentCountry];
+      brandData = {
+        name: '', legalForm: 'SAS', id: '', vat: '',
+        street: '', postal: '', city: '', country: cfg.name,
+        industry: 'Home & Decoration', website: '',
+      };
+      goStep(2);
+    }
+
+
+    // ===== Step 2 (website / auto-import) =====
+    function onShopUrlInput() {
+      const btn = document.getElementById('import-btn');
+      const url = document.getElementById('shopUrl').value.trim();
+      if (btn) btn.disabled = !url;
+    }
+    function chooseAutoImport() {
+      const url = document.getElementById('shopUrl').value.trim();
+      if (!url) return;
+      try {
+        localStorage.setItem('ankorstore.autoImport', 'yes');
+        localStorage.setItem('ankorstore.shopUrl', url);
+      } catch (e) {}
+      goStep(4);
+    }
+    function skipImport() {
+      try {
+        localStorage.setItem('ankorstore.autoImport', 'no');
+        localStorage.removeItem('ankorstore.shopUrl');
+      } catch (e) {}
+      goStep(4);
+    }
+
+    // Persist brand name so the dashboard can pick it up
+    function saveBrandName() {
+      try {
+        if (brandData && brandData.name) {
+          localStorage.setItem('ankorstore.brandName', brandData.name);
+        }
+      } catch (e) {}
+    }
+
+    // ---------- Step nav ----------
+    function goStep(n) {
+      if (n === 2) {
+        if (!brandData) { goManual(); return; }
+        renderReview();
+      }
+      if (n === 4) {
+        const nm = (brandData && brandData.name) ? ', ' + brandData.name : '';
+        document.getElementById('welcome-name').textContent = nm;
+        // Replay animations
+        document.querySelectorAll('#step-4 .success-circle, #step-4 .check-path, #step-4 .fade-up-1, #step-4 .fade-up-2, #step-4 .fade-up-3').forEach(el => {
+          el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+        });
+      }
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById('step-' + i).classList.toggle('hidden-step', i !== n);
+      }
+      document.getElementById('top-progress').style.width = (n / 4 * 100) + '%';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1440, initial-scale=1.0" />
+<title>Dashboard — Ankorstore</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Work+Sans:wght@700&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          poppins: ['Poppins', 'sans-serif'],
+          work: ['"Work Sans"', 'sans-serif'],
+        },
+        colors: {
+          warm: '#FBF8F3',
+          primary: '#14060A',
+          accent: '#517070',
+          n100: '#F9F9F9',
+          n200: '#F0F0F0',
+          n300: '#E6E6E6',
+          n400: '#B3B3B3',
+          n700: '#808080',
+          n800: '#4D4D4D',
+          error100: '#FEF0F0',
+          error700: '#D41646',
+          info100: '#F1F7FE',
+          info300: '#D6E2FA',
+          info700: '#0B00F4',
+          lime: '#F8FCE9',
+        },
+      },
+    },
+  };
+</script>
+<style>
+  html, body { font-family: 'Poppins', sans-serif; background: #FBF8F3; }
+  /* Subtle hover affordances (clickable feel) */
+  .nav-item { transition: background-color 120ms ease; cursor: pointer; }
+  .nav-item:hover { background-color: #FBF8F3; }
+  .nav-item.active { background-color: #FBF8F3; }
+  .nav-item.active .nav-label { color: #517070; font-weight: 600; }
+  .btn-sec { transition: background-color 120ms ease, border-color 120ms ease; cursor: pointer; }
+  .btn-sec:hover { background-color: #F9F9F9; }
+  .icon-btn { cursor: pointer; }
+  .icon-btn:hover { opacity: 0.7; }
+
+  /* Setup tracker — shared across pages */
+  .setup-tracker { display: inline-flex; align-items: center; gap: 4px; padding: 8px 14px; background: #fff; border: 1px solid #E6E6E6; border-radius: 999px; box-shadow: 0 1px 2px rgba(20,6,10,0.02); }
+  .track-step { display: inline-flex; align-items: center; gap: 8px; padding: 2px 8px; border-radius: 999px; text-decoration: none; transition: background 150ms ease; }
+  .track-step[href]:hover { background: #FBF8F3; }
+  .track-step[aria-disabled="true"] { cursor: default; pointer-events: none; opacity: 0.75; }
+  .track-dot { width: 20px; height: 20px; border-radius: 999px; background: #F0F0F0; color: #808080; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; transition: all 200ms ease; }
+  .track-step.done .track-dot { background: #517070; color: #fff; }
+  .track-step.current .track-dot { background: #14060A; color: #fff; box-shadow: 0 0 0 4px rgba(20,6,10,0.08); }
+  .track-label { font-size: 12px; color: #808080; font-weight: 500; white-space: nowrap; }
+  .track-step.done .track-label { color: #517070; }
+  .track-step.current .track-label { color: #14060A; font-weight: 600; }
+  .track-line { width: 22px; height: 2px; background: #F0F0F0; border-radius: 1px; flex-shrink: 0; transition: background 250ms ease; }
+  .track-line.done { background: #517070; }
+
+
+  /* Service cards (v2) */
+  .service-card { background: #fff; border: 1px solid #E6E6E6; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; min-height: 208px; transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease; }
+  .service-card[data-clickable="true"] { cursor: pointer; }
+  .service-card[data-clickable="true"]:hover { border-color: #14060A; transform: translateY(-1px); box-shadow: 0 8px 22px rgba(20,6,10,0.07); }
+  .service-card.selected { border-color: #14060A; box-shadow: 0 0 0 3px rgba(20,6,10,0.06); }
+  .service-card .svc-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+  .service-card .svc-icon { width: 40px; height: 40px; border-radius: 10px; background: #FBF8F3; display: flex; align-items: center; justify-content: center; }
+  .service-card .svc-icon.accent { background: #D5FC52; }
+  .service-card h3 { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 17px; line-height: 24px; color: #14060A; margin-bottom: 4px; }
+  .service-card p.svc-desc { font-family: 'Poppins', sans-serif; font-size: 13px; line-height: 20px; color: #4D4D4D; margin-bottom: 16px; }
+  .svc-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 4px; letter-spacing: 0.04em; white-space: nowrap; }
+  .svc-chip.disabled { background: #F0F0F0; color: #808080; }
+  .svc-chip.active { background: #D5FC52; color: #14060A; }
+  .service-card .svc-footer { margin-top: auto; padding-top: 14px; border-top: 1px solid #F0F0F0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+  /* Toggle switch */
+  .switch { position: relative; display: inline-block; width: 34px; height: 20px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch-slider { position: absolute; cursor: pointer; inset: 0; background: #E6E6E6; border-radius: 999px; transition: background 150ms ease; }
+  .switch-slider::before { content: ''; position: absolute; height: 14px; width: 14px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: transform 180ms ease; box-shadow: 0 1px 2px rgba(0,0,0,0.15); }
+  .switch input:checked + .switch-slider { background: #517070; }
+  .switch input:checked + .switch-slider::before { transform: translateX(14px); }
+
+  /* Setup section hidden by default — revealed when Marketplace is opened */
+  #setup-tasks-section { transition: opacity 300ms ease, transform 300ms ease; }
+  #setup-tasks-section.hidden-setup { display: none !important; }
+  #setup-tasks-section.reveal { animation: reveal-tasks 400ms ease forwards; }
+  @keyframes reveal-tasks { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+
+  /* Service card inactive/active states (v2 update) */
+  .service-card .svc-cta { transition: color 150ms ease; }
+  .service-card[data-clickable="true"]:hover .svc-cta { color: #517070; }
+  .service-card.service-active .svc-icon { background: #D5FC52; }
+  .service-card.service-active .svc-active-chip { display: inline-flex !important; }
+  .service-card.service-active .svc-cta { color: #517070; }
+  .service-card.service-active .svc-cta::before { content: '✓ '; }
+
+
+  /* v2 sidebar (new menu) */
+  .nav-item .nav-icon { color: #14060A; transition: color 120ms ease; }
+  .nav-item .nav-label { color: #14060A; }
+  .nav-item.active .nav-icon { color: #517070; }
+  .nav-item.active .nav-label { color: #517070; font-weight: 600; }
+  .nav-item.active .nav-chevron { color: #517070; }
+  .nav-item:hover:not(.active) .nav-icon { color: #517070; }
+  .nav-sub { padding: 5px 12px; font-family: 'Poppins', sans-serif; font-size: 14px; line-height: 20px; color: #14060A; border-radius: 6px; text-decoration: none; transition: all 120ms ease; }
+  .nav-sub:hover { background-color: #FBF8F3; color: #517070; }
+
+
+  /* Service card progress bar (v2) */
+  .svc-progress { margin-top: auto; display: flex; flex-direction: column; gap: 6px; padding-top: 4px; }
+  .svc-progress-meta { display: flex; justify-content: space-between; align-items: center; }
+  .svc-progress-label { font-family: 'Poppins', sans-serif; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #808080; font-weight: 600; }
+  .svc-progress-count { font-family: 'Poppins', sans-serif; font-size: 11px; color: #4D4D4D; font-weight: 600; }
+  .svc-progress-bar { width: 100%; height: 4px; background: #F0F0F0; border-radius: 999px; overflow: hidden; }
+  .svc-progress-fill { height: 100%; background: #517070; border-radius: 999px; transition: width 500ms cubic-bezier(0.4, 0, 0.2, 1); }
+  .service-card.service-active .svc-progress-fill { background: #D5FC52; }
+  /* Footer sits right below progress with lighter spacing (override the mt-auto on .svc-footer for cards that have progress) */
+  .service-card .svc-progress + .svc-footer { margin-top: 12px; padding-top: 12px; }
+
+
+  /* Marketplace live state (v2) */
+  .svc-prelaunch { display: flex; flex-direction: column; gap: 14px; flex: 1; margin-top: -4px; }
+  .svc-postlaunch { display: none; flex-direction: column; gap: 10px; flex: 1; margin-top: -4px; }
+  .service-card.service-active .svc-prelaunch { display: none; }
+  .service-card.service-active .svc-postlaunch { display: flex; }
+
+  /* Stats grid inside Marketplace card */
+  .svc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .svc-stat { background: #FBF8F3; border: 1px solid #E6E6E6; border-radius: 10px; padding: 10px 12px; }
+  .svc-stat-num { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 22px; line-height: 26px; color: #14060A; letter-spacing: -0.01em; }
+  .svc-stat-label { font-family: 'Poppins', sans-serif; font-size: 11px; line-height: 14px; color: #4D4D4D; margin-top: 2px; }
+
+  /* Pending activation alert */
+  .svc-pending { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; background: #FEF0F0; border: 1px solid rgba(212, 22, 70, 0.14); border-radius: 8px; font-family: 'Poppins', sans-serif; font-size: 12px; line-height: 16px; color: #14060A; }
+  .svc-pending svg { color: #D41646; flex-shrink: 0; }
+  .svc-pending strong { color: #14060A; font-weight: 600; }
+
+  /* Live chip (vs Active chip) */
+  .svc-live-dot { width: 6px; height: 6px; border-radius: 999px; background: #14060A; display: inline-block; box-shadow: 0 0 0 3px rgba(20, 6, 10, 0.12); animation: live-pulse 1.8s ease-in-out infinite; }
+  @keyframes live-pulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(20, 6, 10, 0.12); } 50% { box-shadow: 0 0 0 5px rgba(20, 6, 10, 0.06); } }
+
+
+  .svc-info-i { display: inline-flex; width: 16px; height: 16px; opacity: 0.5; transition: opacity 120ms ease, color 120ms ease; color: #808080; }
+
+  /* Info drawer (service explainer) */
+  .info-drawer-backdrop { position: fixed; inset: 0; background: rgba(20, 6, 10, 0.35); z-index: 40; opacity: 0; visibility: hidden; transition: opacity 250ms ease, visibility 250ms ease; }
+  .info-drawer-backdrop.open { opacity: 1; visibility: visible; }
+  .info-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 560px; background: #fff; z-index: 50; transform: translateX(100%); transition: transform 320ms cubic-bezier(0.4, 0, 0.2, 1); box-shadow: -12px 0 32px rgba(20, 6, 10, 0.08); display: flex; flex-direction: column; }
+  .info-drawer.open { transform: translateX(0); }
+  .info-drawer-header { padding: 22px 26px 18px; border-bottom: 1px solid #E6E6E6; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .info-drawer-header h3 { font-family: 'Poppins', sans-serif; font-size: 22px; line-height: 30px; font-weight: 600; color: #14060A; }
+  .info-drawer-header .info-sub { font-family: 'Poppins', sans-serif; font-size: 13px; line-height: 19px; color: #4D4D4D; margin-top: 4px; }
+  .info-drawer-body { padding: 22px 26px; flex: 1; overflow-y: auto; }
+  .info-section { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid #F0F0F0; }
+  .info-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .info-section-title { font-family: 'Poppins', sans-serif; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: #517070; margin-bottom: 8px; }
+  .info-body { font-family: 'Poppins', sans-serif; font-size: 14px; line-height: 22px; color: #14060A; }
+  .info-bullets { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+  .info-bullets li { font-family: 'Poppins', sans-serif; font-size: 14px; line-height: 22px; color: #14060A; padding-left: 22px; position: relative; }
+  .info-bullets li::before { content: ''; position: absolute; left: 0; top: 7px; width: 14px; height: 10px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23517070'%3E%3Cpath d='M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0'/%3E%3C/svg%3E") center/contain no-repeat; }
+  .info-drawer-footer { padding: 16px 26px; border-top: 1px solid #E6E6E6; display: flex; justify-content: flex-end; gap: 8px; }
+
+
+  /* First-arrival onboarding question (v2) */
+  .onboarding-question { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 18px; line-height: 26px; color: #14060A; margin-top: 4px; margin-bottom: -4px; }
+  .onboarding-question.hidden-question { display: none; }
+
+
+  /* Selected service card — lifts above others with a triangle pointer to the panel below */
+  .service-card { position: relative; }
+  .service-card.selected {
+    border-color: #14060A;
+    --tw-shadow: 0 14px 32px rgba(20, 6, 10, 0.12), 0 4px 12px rgba(20, 6, 10, 0.06);
+    --tw-shadow-colored: 0 14px 32px var(--tw-shadow-color), 0 4px 12px var(--tw-shadow-color);
+    box-shadow: 0 14px 32px rgba(20, 6, 10, 0.12), 0 4px 12px rgba(20, 6, 10, 0.06) !important;
+  }
+  .service-card.selected::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -9px;
+    transform: translateX(-50%) rotate(45deg);
+    width: 16px;
+    height: 16px;
+    background: #fff;
+    border-right: 1px solid #14060A;
+    border-bottom: 1px solid #14060A;
+    z-index: 2;
+  }
+
+  /* Drop the old CSS ::before "✓ " checkmark — we swap the full CTA text in JS now */
+  .service-card.service-active .svc-cta::before { content: none; }
+
+
+  /* Inline "Learn more" link inside the svc-desc */
+  .svc-learn-more { text-decoration: underline; text-underline-offset: 2px; color: #14060A; font-weight: 500; cursor: pointer; transition: color 120ms ease; white-space: nowrap; }
+  .svc-learn-more:hover { color: #517070; }
+
+</style>
+</head>
+<body class="min-h-screen bg-warm">
+
+  <!-- ============ NAVIGATION HEADER ============ -->
+  <header class="absolute top-0 left-0 w-full bg-white pt-[20px] flex flex-col items-center gap-[19px] z-20">
+    <div class="flex items-center justify-between pl-[32px] w-full">
+      <!-- Logo -->
+      <div class="h-[32px] w-[216.462px] flex items-center">
+        <span class="font-work font-bold text-[26px] tracking-tight text-primary leading-none select-none">ankorstore</span>
+      </div>
+      <!-- Right icons -->
+      <div class="flex items-center justify-end px-[24px]">
+        <div class="flex items-center gap-[24px]">
+          <!-- Bell -->
+          <button class="icon-btn flex items-center justify-center w-6 h-6" aria-label="Notifications">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="20" viewBox="0 0 16 16" fill="#14060A"><path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2M8 1.918l-.797.161A4 4 0 0 0 4 6c0 .628-.134 2.197-.459 3.742-.16.767-.376 1.566-.663 2.258h10.244c-.287-.692-.502-1.49-.663-2.258C12.134 8.197 12 6.628 12 6a4 4 0 0 0-3.203-3.92zM14.22 12c.223.447.481.801.78 1H1c.299-.199.557-.553.78-1C2.68 10.2 3 6.88 3 6c0-2.42 1.72-4.44 4.005-4.901a1 1 0 1 1 1.99 0A5 5 0 0 1 13 6c0 .88.32 4.2 1.22 6"/></svg>
+          </button>
+          <!-- Person with notification badge -->
+          <button class="icon-btn relative" aria-label="Account">
+            <div class="w-6 h-6 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="#14060A"><path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/></svg>
+            </div>
+            <!-- Notification badge "3" -->
+            <span class="absolute -top-[9px] -left-[9px] w-[18px] h-[18px] rounded-full bg-[#D41646] flex items-center justify-center font-work font-bold text-[9px] text-white leading-none">3</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- Separator -->
+    <div class="h-px w-[1440px] bg-n200"></div>
+  </header>
+
+  <!-- ============ LEFT NAVIGATION PANEL ============ -->
+  <aside class="absolute top-[71px] left-0 w-[240px] bg-white border border-n200 flex flex-col min-h-[calc(100vh-71px)]">
+    <nav class="flex-1 flex flex-col px-[8px] pt-[20px] pb-[20px] w-full">
+
+        <a href="dashboard.html" class="nav-item flex items-center px-[10px] py-[7px] rounded-md w-full active">
+          <span class="nav-icon w-5 h-5 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M6.5 14.5v-3.505c0-.245.25-.495.5-.495h2c.25 0 .5.25.5.5v3.5a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 6.793V2.5a.5.5 0 0 0-.5-.5h-2a.5.5 0 0 0-.5.5v1.293L8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5"/></svg></span>
+          <span class="nav-label flex-1 font-poppins text-[14px] leading-[20px] ml-[12px]">Dashboard</span>
+          <span class="nav-chevron text-accent flex items-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M7.646 4.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 5.707l-5.646 5.647a.5.5 0 0 1-.708-.708z"/></svg></span>
+        </a>
+        <div class="flex flex-col pl-[42px] pb-[4px]">
+          <a href="#" class="nav-sub">Success checklist</a>
+          <a href="#" class="nav-sub">Discounts &amp; offers</a>
+          <a href="#" class="nav-sub">Carts to convert</a>
+          <a href="#" class="nav-sub">Ads</a>
+        </div>
+        <a href="#" class="nav-item flex items-center px-[10px] py-[7px] rounded-md w-full">
+          <span class="nav-icon w-5 h-5 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M4.98 4a.5.5 0 0 0-.39.188L1.54 8H6a.5.5 0 0 1 .5.5 1.5 1.5 0 1 0 3 0A.5.5 0 0 1 10 8h4.46l-3.05-3.812A.5.5 0 0 0 11.02 4zm-1.17-.437A1.5 1.5 0 0 1 4.98 3h6.04a1.5 1.5 0 0 1 1.17.563l3.7 4.625a.5.5 0 0 1 .106.374l-.39 3.124A1.5 1.5 0 0 1 14.117 13H1.883a1.5 1.5 0 0 1-1.489-1.314l-.39-3.124a.5.5 0 0 1 .106-.374zM1.149 9l.34 2.562a.5.5 0 0 0 .494.438h12.034a.5.5 0 0 0 .494-.438L14.85 9H10.45a2.5 2.5 0 0 1-4.9 0z"/></svg></span>
+          <span class="nav-label flex-1 font-poppins text-[14px] leading-[20px] ml-[12px]">Orders</span>
+          <span class="nav-chevron text-n700 flex items-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/></svg></span>
+        </a>
+        <a href="#" class="nav-item flex items-center px-[10px] py-[7px] rounded-md w-full">
+          <span class="nav-icon w-5 h-5 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.5-6.923c-.67.204-1.335.82-1.887 1.855A8 8 0 0 0 5.145 4H7.5zM4.09 4a9.3 9.3 0 0 1 .64-1.539 7 7 0 0 1 .597-.933A7.03 7.03 0 0 0 1.18 4zm-.582 3.5c.03-.877.138-1.718.312-2.5H.845a7 7 0 0 0-.822 2.5zM4.847 5a12.5 12.5 0 0 0-.338 2.5H7.5V5zM8.5 5v2.5h2.99a12.5 12.5 0 0 0-.337-2.5zM4.51 8.5a12.5 12.5 0 0 0 .337 2.5H7.5V8.5zm3.99 0V11h2.653c.187-.765.306-1.608.338-2.5zM5.145 12q.208.58.468 1.068c.552 1.035 1.218 1.65 1.887 1.855V12zm.182 2.472a7 7 0 0 1-.597-.933A9.3 9.3 0 0 1 4.09 12H1.18a7 7 0 0 0 4.147 2.472M3.822 11a13.4 13.4 0 0 1-.312-2.5h-2.64a7 7 0 0 0 .822 2.5zm6.853 3.472A7 7 0 0 0 14.82 12h-2.91a9.3 9.3 0 0 1-.64 1.539 7 7 0 0 1-.595.933M8.5 12v2.923c.67-.204 1.335-.82 1.887-1.855q.26-.487.468-1.068zm3.68-1h2.64a7 7 0 0 0 .822-2.5h-3.173a13.4 13.4 0 0 1-.312 2.5zm.5-5a13.4 13.4 0 0 1 .312 2.5h3.173a7 7 0 0 0-.822-2.5zM11.91 4q-.206-.578-.468-1.068c-.552-1.035-1.218-1.65-1.887-1.855V4zm.653-1.536A7 7 0 0 1 14.82 4h-2.91a9.3 9.3 0 0 0-.639-1.539 7 7 0 0 0-.597-.933"/></svg></span>
+          <span class="nav-label flex-1 font-poppins text-[14px] leading-[20px] ml-[12px]">My Network</span>
+          <span class="nav-chevron text-n700 flex items-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/></svg></span>
+        </a>
+        <a href="products.html" class="nav-item flex items-center px-[10px] py-[7px] rounded-md w-full">
+          <span class="nav-icon w-5 h-5 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5 4 4.414 9.846 2zM14 4.414 8.5 6.586v7.794l5.224-2.09a.5.5 0 0 0 .276-.447zM7.5 14.38V6.586L1.5 4.414v7.354a.5.5 0 0 0 .314.464zm-6-11.273c-.81.296-1 .817-1 1.207v7.354c0 .691.4 1.327 1.007 1.614l6 2.571a1.5 1.5 0 0 0 .986 0l6-2.571A1.75 1.75 0 0 0 15 11.768V4.414c0-.39-.19-.911-1-1.207L8.186 1.113a1.5 1.5 0 0 0-.372 0z"/></svg></span>
+          <span class="nav-label flex-1 font-poppins text-[14px] leading-[20px] ml-[12px]">Products</span>
+          <span class="nav-chevron text-n700 flex items-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/></svg></span>
+        </a>
+        <a href="store-page.html" class="nav-item flex items-center px-[10px] py-[7px] rounded-md w-full">
+          <span class="nav-icon w-5 h-5 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M2.97 1.35A1 1 0 0 1 3.73 1h8.54a1 1 0 0 1 .76.35l2.609 3.044A1.5 1.5 0 0 1 16 5.37v.255a2.375 2.375 0 0 1-4.25 1.458A2.37 2.37 0 0 1 9.875 8 2.37 2.37 0 0 1 8 7.083 2.37 2.37 0 0 1 6.125 8a2.37 2.37 0 0 1-1.875-.917A2.375 2.375 0 0 1 0 5.625V5.37a1.5 1.5 0 0 1 .361-.976zM1.5 8.5A.5.5 0 0 1 2 9v6h12V9a.5.5 0 0 1 1 0v6h.5a.5.5 0 0 1 0 1H.5a.5.5 0 0 1 0-1H1V9a.5.5 0 0 1 .5-.5"/></svg></span>
+          <span class="nav-label flex-1 font-poppins text-[14px] leading-[20px] ml-[12px]">Edit my shop</span>
+          
+        </a>
+        <a href="#" class="nav-item flex items-center px-[10px] py-[7px] rounded-md w-full">
+          <span class="nav-icon w-5 h-5 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M2.678 11.894a1 1 0 0 1 .287.801 11 11 0 0 1-.398 2c1.395-.323 2.247-.697 2.634-.893a1 1 0 0 1 .71-.074A8 8 0 0 0 8 14c3.996 0 7-2.807 7-6s-3.004-6-7-6-7 2.808-7 6c0 1.468.617 2.83 1.678 3.894m-.493 3.905a22 22 0 0 1-.713.129c-.2.032-.352-.176-.273-.362a10 10 0 0 0 .244-.637l.003-.01c.248-.72.45-1.548.524-2.319C.743 11.37 0 9.76 0 8c0-3.866 3.582-7 8-7s8 3.134 8 7-3.582 7-8 7a9 9 0 0 1-2.347-.306c-.52.263-1.639.742-3.468 1.105"/></svg></span>
+          <span class="nav-label flex-1 font-poppins text-[14px] leading-[20px] ml-[12px]">Messages</span>
+          
+        </a>
+
+        <div class="mt-auto flex flex-col">
+        <a href="#" class="nav-item flex items-center px-[10px] py-[7px] rounded-md w-full">
+          <span class="nav-icon w-5 h-5 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M14 3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM2 2a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/><path d="M2 5.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zM0 10h16v1H0z"/></svg></span>
+          <span class="nav-label flex-1 font-poppins text-[14px] leading-[20px] ml-[12px]">Payment &amp; billing</span>
+          
+        </a>
+        <a href="#" class="nav-item flex items-center px-[10px] py-[7px] rounded-md w-full">
+          <span class="nav-icon w-5 h-5 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0"/><path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.87.87 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.87.87 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.87.87 0 0 1 .52 1.255l-.16.292c-.892 1.64.902 3.434 2.541 2.54l.292-.159a.87.87 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.87.87 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.87.87 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.87.87 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.87.87 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.87 1.87 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.87 1.87 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.87 1.87 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.87 1.87 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.87 1.87 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.87 1.87 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.87 1.87 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.87 1.87 0 0 0 2.692-1.115z"/></svg></span>
+          <span class="nav-label flex-1 font-poppins text-[14px] leading-[20px] ml-[12px]">Settings</span>
+          
+        </a>
+        <a href="#" class="nav-item flex items-center px-[10px] py-[7px] rounded-md w-full">
+          <span class="nav-icon w-5 h-5 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M3.112 3.645A1.5 1.5 0 0 1 4.605 2H7a.5.5 0 0 1 .5.5v.382c0 .696-.497 1.182-.872 1.469a.5.5 0 0 0-.115.118l-.012.025L6.5 4.5v.003l.003.01q.005.015.036.053a.9.9 0 0 0 .27.194C7.09 4.9 7.51 5 8 5s.91-.1 1.19-.24a.9.9 0 0 0 .271-.194.2.2 0 0 0 .036-.054l.003-.01v-.008l-.012-.025a.5.5 0 0 0-.115-.118c-.375-.287-.872-.773-.872-1.469V2.5A.5.5 0 0 1 9 2h2.395a1.5 1.5 0 0 1 1.493 1.645L12.645 6.04a.5.5 0 0 1-.597.437l-.022-.005a2 2 0 0 0-.232-.026c-.2-.013-.48.002-.76.158-.274.152-.594.48-.815 1.162-.22.676-.235 1.154-.158 1.454.076.3.227.422.381.485.105.043.22.065.341.068l.05.001h.004a.5.5 0 0 1 .49.61l-.525 2.363A1.5 1.5 0 0 1 9.355 14H7a.5.5 0 0 1-.5-.5v-.382c0-.696.497-1.182.872-1.469a.5.5 0 0 0 .115-.118l.012-.025v-.007l-.004-.012-.036-.053a.9.9 0 0 0-.27-.195C6.91 11.1 6.49 11 6 11s-.91.1-1.19.24a.9.9 0 0 0-.271.194.2.2 0 0 0-.036.054l-.003.01v.007l.012.026a.5.5 0 0 0 .115.118c.375.287.872.773.872 1.469v.382a.5.5 0 0 1-.5.5H2.605a1.5 1.5 0 0 1-1.493-1.645l.263-2.366a.5.5 0 0 1 .596-.436l.018.003q.032.007.086.014c.076.01.183.017.303.013.243-.008.507-.075.748-.274.232-.192.49-.556.662-1.283.172-.725.119-1.18-.033-1.454a.9.9 0 0 0-.29-.314 1.2 1.2 0 0 0-.458-.183 2 2 0 0 0-.496-.014l-.018.002h-.002a.5.5 0 0 1-.58-.41L.85 3.597A1.5 1.5 0 0 1 2.35 2h2.255a1.5 1.5 0 0 1 .507 2.9 2 2 0 0 0-.302.148.2.2 0 0 0-.043.043l-.004.006v.001a.5.5 0 0 1-.63.183 1.3 1.3 0 0 1-.38-.274"/></svg></span>
+          <span class="nav-label flex-1 font-poppins text-[14px] leading-[20px] ml-[12px]">Integrations</span>
+          
+        </a>
+        <a href="#" class="nav-item flex items-center px-[10px] py-[7px] rounded-md w-full">
+          <span class="nav-icon w-5 h-5 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="M5.255 5.786a.237.237 0 0 0 .241.247h.825c.138 0 .248-.113.266-.25.09-.656.54-1.134 1.342-1.134.686 0 1.314.343 1.314 1.168 0 .635-.374.927-.965 1.371-.673.489-1.206 1.06-1.168 1.987l.003.217a.25.25 0 0 0 .25.246h.811a.25.25 0 0 0 .25-.25v-.105c0-.718.273-.927 1.01-1.486.609-.463 1.244-.977 1.244-2.056 0-1.511-1.276-2.241-2.673-2.241-1.267 0-2.655.59-2.75 2.286zm1.557 5.763c0 .533.425.927 1.01.927.609 0 1.028-.394 1.028-.927 0-.552-.42-.94-1.029-.94-.584 0-1.009.388-1.009.94"/></svg></span>
+          <span class="nav-label flex-1 font-poppins text-[14px] leading-[20px] ml-[12px]">Help Centre</span>
+          
+        </a>
+        </div>
+    </nav>
+  </aside>
+
+  <!-- ============ MAIN CONTENT ============ -->
+  <main class="absolute top-[72px] left-[240px] w-[1206px] flex flex-col gap-[24px] items-start px-[36px] py-[24px]">
+
+    <h1 id="welcome-heading" class="font-poppins font-semibold text-[28px] leading-[36px] text-primary min-w-full">Welcome back John</h1>
+    <!-- Onboarding question (first arrival) -->
+    <h2 id="onboarding-question" class="onboarding-question">Which service do you want to onboard?</h2>
+
+
+    <!-- Service cards (v2) -->
+    <section class="grid grid-cols-3 gap-[16px] w-[1134px]">
+
+      <!-- Factoring (clickable) -->
+      <article class="service-card" data-service="factoring" data-clickable="true" onclick="openService('factoring', this)">
+        <div class="svc-head">
+          <div class="svc-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="#14060A"><path d="M14 3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM2 2a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/><path d="M2 5.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zM0 10h16v1H0z"/></svg>
+          </div>
+          <span class="svc-chip active svc-active-chip" style="display:none"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/></svg> Active</span>
+        </div>
+        <h3>Factoring</h3>
+        <p class="svc-desc">Offer payment terms to your direct clients &mdash; we pay you upfront and collect from them. <a href="#" onclick="event.stopPropagation(); openServiceInfo('factoring'); return false;" class="svc-learn-more">Learn more</a></p>
+        <div class="svc-progress">
+          <div class="svc-progress-meta">
+            <span class="svc-progress-label">Onboarding</span>
+            <span class="svc-progress-count">0 of 3</span>
+          </div>
+          <div class="svc-progress-bar">
+            <div class="svc-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="svc-footer">
+          <span class="svc-cta font-poppins font-semibold text-[12px] text-primary">Onboard to the service</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="#14060A"><path d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/></svg>
+        </div>
+      </article>
+
+      <!-- Marketplace (clickable) -->
+      <article class="service-card" data-service="marketplace" data-clickable="true" onclick="openService('marketplace', this)">
+        <div class="svc-head">
+          <div class="svc-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="#14060A"><path d="M2.97 1.35A1 1 0 0 1 3.73 1h8.54a1 1 0 0 1 .76.35l2.609 3.044A1.5 1.5 0 0 1 16 5.37v.255a2.375 2.375 0 0 1-4.25 1.458A2.37 2.37 0 0 1 9.875 8 2.37 2.37 0 0 1 8 7.083 2.37 2.37 0 0 1 6.125 8a2.37 2.37 0 0 1-1.875-.917A2.375 2.375 0 0 1 0 5.625V5.37a1.5 1.5 0 0 1 .361-.976zM1.5 8.5A.5.5 0 0 1 2 9v6h12V9a.5.5 0 0 1 1 0v6h.5a.5.5 0 0 1 0 1H.5a.5.5 0 0 1 0-1H1V9a.5.5 0 0 1 .5-.5"/></svg>
+          </div>
+          <span class="svc-chip active svc-active-chip" style="display:none"><span class="svc-live-dot"></span> Live</span>
+        </div>
+        <h3>Marketplace</h3>
+
+        <!-- Pre-launch content -->
+        <div class="svc-prelaunch">
+          <p class="svc-desc">Sell, receive orders and reach new customers across 40&nbsp;000+ European retailers. <a href="#" onclick="event.stopPropagation(); openServiceInfo('marketplace'); return false;" class="svc-learn-more">Learn more</a></p>
+          <div class="svc-progress">
+            <div class="svc-progress-meta">
+              <span class="svc-progress-label">Onboarding</span>
+              <span class="svc-progress-count">0 of 4</span>
+            </div>
+            <div class="svc-progress-bar">
+              <div class="svc-progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Post-launch content -->
+        <div class="svc-postlaunch">
+          <div class="svc-stats">
+            <div class="svc-stat">
+              <div class="svc-stat-num">15</div>
+              <div class="svc-stat-label">products live</div>
+            </div>
+            <div class="svc-stat">
+              <div class="svc-stat-num">0</div>
+              <div class="svc-stat-label">orders</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="svc-footer">
+          <span class="svc-cta font-poppins font-semibold text-[12px] text-primary">Onboard to the service</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="#14060A"><path d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/></svg>
+        </div>
+      </article>
+
+      <!-- Fulfillment -->
+      <article class="service-card" data-service="fulfillment">
+        <div class="svc-head">
+          <div class="svc-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="#14060A"><path d="M0 3.5A1.5 1.5 0 0 1 1.5 2h9A1.5 1.5 0 0 1 12 3.5V5h1.02a1.5 1.5 0 0 1 1.17.563l1.481 1.85a1.5 1.5 0 0 1 .329.938V10.5a1.5 1.5 0 0 1-1.5 1.5H14a2 2 0 1 1-4 0H5a2 2 0 1 1-3.998-.085A1.5 1.5 0 0 1 0 10.5zm1.294 7.456A2 2 0 0 1 4.732 11h5.536a2 2 0 0 1 .732-.732V3.5a.5.5 0 0 0-.5-.5h-9a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 .294.456M12 10a2 2 0 0 1 1.732 1h.768a.5.5 0 0 0 .5-.5V8.35a.5.5 0 0 0-.11-.312l-1.48-1.85A.5.5 0 0 0 13.02 6H12zm-9 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2m9 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2"/></svg>
+          </div>
+        </div>
+        <h3>Fulfillment</h3>
+        <p class="svc-desc">Store and ship your products from our warehouse. We handle logistics so you can focus on making. <a href="#" onclick="event.stopPropagation(); openServiceInfo('fulfillment'); return false;" class="svc-learn-more">Learn more</a></p>
+        <div class="svc-footer">
+          <a href="mailto:fulfillment@ankorstore.com" class="font-poppins font-medium text-[13px] text-primary underline hover:no-underline inline-flex items-center gap-[4px]">
+            Get in touch with our team
+            <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><path d="M14.778.085A.5.5 0 0 1 15 .5V8a.5.5 0 0 1-1 0V1.707l-8.646 8.647a.5.5 0 0 1-.708-.708L13.293 1H7.5a.5.5 0 0 1 0-1H14.5a.5.5 0 0 1 .278.085M3 3.5A1.5 1.5 0 0 1 4.5 2h4a.5.5 0 0 1 0 1H4.5a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5V7a.5.5 0 0 1 1 0v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 3 12.5z"/></svg>
+          </a>
+        </div>
+      </article>
+
+    </section>
+
+
+    <!-- Card: Complete your setup (revealed when Marketplace is opened) -->
+    <section id="setup-tasks-section" class="hidden-setup bg-white border border-[#CCCCCC] rounded-[8px] w-[1134px] flex flex-col gap-[16px] items-start justify-center p-[16px]">
+
+      <!-- Card header -->
+      <div class="flex items-center justify-between w-full">
+        <div class="flex gap-[4px] items-center">
+          <div class="w-4 h-4 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="#14060A"><path d="M2.5 8a5.5 5.5 0 0 1 8.25-4.764.5.5 0 0 0 .5-.866A6.5 6.5 0 1 0 14.5 8a.5.5 0 0 0-1 0 5.5 5.5 0 1 1-11 0"/><path d="M15.354 3.354a.5.5 0 0 0-.708-.708L8 9.293 5.354 6.646a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0z"/></svg>
+          </div>
+          <h2 id="task-section-title" class="font-poppins font-semibold text-[16px] leading-[24px] text-primary whitespace-nowrap">Marketplace tasks</h2>
+        </div>
+        <div class="flex items-center gap-[12px]">
+          <span class="font-poppins text-[12px] leading-[16px] text-n700 whitespace-nowrap"><span id="completed-count">0</span> of <span id="total-count">4</span> completed</span>
+          <div class="w-[140px] h-[4px] bg-n200 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full w-0 bg-accent rounded-full transition-all duration-500"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="flex flex-col items-start w-full">
+
+        <!-- Header row -->
+        <div class="flex items-start w-full h-[53px]">
+          <div class="w-[237px] bg-n100 flex flex-col gap-[16px] items-start pt-[16px]">
+            <div class="flex gap-[8px] items-start px-[16px] w-full">
+              <span class="font-poppins font-semibold text-[14px] leading-[20px] text-n800 whitespace-nowrap">Category</span>
+            </div>
+            <div class="h-px w-full bg-n200"></div>
+          </div>
+          <div class="w-[408px] bg-n100 flex flex-col gap-[16px] items-start pt-[16px]">
+            <div class="flex gap-[8px] items-start px-[16px] w-full">
+              <span class="font-poppins font-semibold text-[14px] leading-[20px] text-n800 whitespace-nowrap">Task description</span>
+            </div>
+            <div class="h-px w-full bg-n200"></div>
+          </div>
+          <div class="w-[159px] bg-n100 flex flex-col gap-[16px] items-start pt-[16px]">
+            <div class="flex gap-[8px] items-start px-[16px] w-full">
+              <span class="font-poppins font-semibold text-[14px] leading-[20px] text-n800 whitespace-nowrap">Priority</span>
+            </div>
+            <div class="h-px w-full bg-n200"></div>
+          </div>
+          <div class="flex-1 min-w-0 bg-n100 flex flex-col gap-[16px] items-start pt-[16px]">
+            <div class="flex gap-[8px] items-start px-[16px] w-full">
+              <span class="font-poppins font-semibold text-[14px] leading-[20px] text-n800 whitespace-nowrap">Next step</span>
+            </div>
+            <div class="h-px w-full bg-n200"></div>
+          </div>
+        </div>
+
+        <!-- Task rows rendered dynamically by JS -->
+        <div id="tasks-container" class="w-full"></div>
+
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Reset all task statuses on page refresh (F5 / Cmd+R / browser reload).
+    // Normal navigation from store-page / products / preview-launch back to this
+    // dashboard keeps progress — only an actual reload resets.
+    (function resetOnReload() {
+      try {
+        const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+        const isReload = nav ? nav.type === 'reload'
+                             : (performance.navigation && performance.navigation.type === 1);
+        if (isReload) {
+          localStorage.removeItem('ankorstore.tasks');
+          localStorage.removeItem('ankorstore.currentService');
+          localStorage.removeItem('ankorstore.onboardingChoice');
+        }
+      } catch (e) {}
+    })();
+
+    // Personalise the greeting with the onboarded brand name
+    (function () {
+      try {
+        const name = localStorage.getItem('ankorstore.brandName');
+        if (name && name.trim()) {
+          document.getElementById('welcome-heading').textContent = 'Welcome to Ankorstore, ' + name;
+        }
+      } catch (e) {}
+    })();
+
+
+  
+    // Setup tracker — reflect completion + current page
+    (function () {
+      const tracker = document.querySelector('.setup-tracker');
+      if (!tracker) return;
+      const current = tracker.dataset.current;
+      let completed = [];
+      try { completed = JSON.parse(localStorage.getItem('ankorstore.tasks') || '[]'); } catch (e) {}
+      const steps = tracker.querySelectorAll('.track-step');
+      const lines = tracker.querySelectorAll('.track-line');
+      const CHECK = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/></svg>';
+      steps.forEach(function (step, i) {
+        const key = step.dataset.step;
+        const isDone = completed.indexOf(key) !== -1;
+        const isCurrent = key === current && !isDone;
+        if (isDone) { step.classList.add('done'); const dot = step.querySelector('.track-dot'); if (dot) dot.innerHTML = CHECK; }
+        if (isCurrent) step.classList.add('current');
+        if (i < lines.length && isDone) lines[i].classList.add('done');
+      });
+    })();
+
+  
+
+
+  
+    // v2: service-scoped tasks with dynamic rendering
+    const ICONS = {
+      shop: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="#14060A"><path d="M2.97 1.35A1 1 0 0 1 3.73 1h8.54a1 1 0 0 1 .76.35l2.609 3.044A1.5 1.5 0 0 1 16 5.37v.255a2.375 2.375 0 0 1-4.25 1.458A2.37 2.37 0 0 1 9.875 8 2.37 2.37 0 0 1 8 7.083 2.37 2.37 0 0 1 6.125 8a2.37 2.37 0 0 1-1.875-.917A2.375 2.375 0 0 1 0 5.625V5.37a1.5 1.5 0 0 1 .361-.976zM1.5 8.5A.5.5 0 0 1 2 9v6h12V9a.5.5 0 0 1 1 0v6h.5a.5.5 0 0 1 0 1H.5a.5.5 0 0 1 0-1H1V9a.5.5 0 0 1 .5-.5"/></svg>',
+      box: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="#14060A"><path d="M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5 4 4.414 9.846 2zM14 4.414 8.5 6.586v7.794l5.224-2.09a.5.5 0 0 0 .276-.447zM7.5 14.38V6.586L1.5 4.414v7.354a.5.5 0 0 0 .314.464zm-6-11.273c-.81.296-1 .817-1 1.207v7.354c0 .691.4 1.327 1.007 1.614l6 2.571a1.5 1.5 0 0 0 .986 0l6-2.571A1.75 1.75 0 0 0 15 11.768V4.414c0-.39-.19-.911-1-1.207L8.186 1.113a1.5 1.5 0 0 0-.372 0z"/></svg>',
+      truck: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="#14060A"><path d="M0 3.5A1.5 1.5 0 0 1 1.5 2h9A1.5 1.5 0 0 1 12 3.5V5h1.02a1.5 1.5 0 0 1 1.17.563l1.481 1.85a1.5 1.5 0 0 1 .329.938V10.5a1.5 1.5 0 0 1-1.5 1.5H14a2 2 0 1 1-4 0H5a2 2 0 1 1-3.998-.085A1.5 1.5 0 0 1 0 10.5zm1.294 7.456A2 2 0 0 1 4.732 11h5.536a2 2 0 0 1 .732-.732V3.5a.5.5 0 0 0-.5-.5h-9a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 .294.456M12 10a2 2 0 0 1 1.732 1h.768a.5.5 0 0 0 .5-.5V8.35a.5.5 0 0 0-.11-.312l-1.48-1.85A.5.5 0 0 0 13.02 6H12zm-9 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2m9 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2"/></svg>',
+      rocket: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="#14060A"><path d="M9.752 6.193c.599.6 1.73.437 2.528-.362s.96-1.932.362-2.531c-.599-.6-1.73-.438-2.528.361-.798.8-.96 1.933-.362 2.532"/><path d="M15.811 3.312c-.363 1.534-1.334 3.626-3.64 6.218l-.24 2.408a2.56 2.56 0 0 1-.732 1.526L8.817 15.85a.51.51 0 0 1-.867-.434l.27-1.899c.04-.28-.013-.593-.132-.901-.197-.51-.55-.925-1.237-1.618a.5.5 0 0 1-.21-.51c.074-.43.179-.838.305-1.207.168-.493.28-.767.335-.865.28-.5.565-1.001.884-1.465.688-1.005 1.495-2.006 2.55-2.985.93-.84 1.922-1.418 2.793-1.694a8.5 8.5 0 0 1 1.203-.273 1.13 1.13 0 0 1 1.17.713.9.9 0 0 1 .061.357l-.13 2.243z"/></svg>',
+      shield: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="#14060A"><path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533q.18.085.293.118a1 1 0 0 0 .101.025 1 1 0 0 0 .1-.025q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.857C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.8 11.8 0 0 1-2.517 2.453 7 7 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7 7 0 0 1-1.048-.625 11.8 11.8 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 63 63 0 0 1 5.072.56"/><path d="M10.854 5.146a.5.5 0 0 1 0 .708l-3.5 3.5a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7 8.293l3.146-3.147a.5.5 0 0 1 .708 0"/></svg>',
+      file: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="#14060A"><path d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5z"/><path d="M4.5 12.5A.5.5 0 0 1 5 12h3a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5m0-2A.5.5 0 0 1 5 10h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5m0-2A.5.5 0 0 1 5 8h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5m0-2A.5.5 0 0 1 5 6h1a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5"/></svg>',
+      cart: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="#14060A"><path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5M3.14 4l1.25 6.25L4.5 11h8.5l1.312-7zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2m7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/></svg>',
+      arrowRight: '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="#14060A"><path d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/></svg>',
+      pencil: '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="#14060A"><path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168z"/></svg>',
+      plus: '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="#14060A"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>',
+      gear: '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="#14060A"><path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0"/><path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.87.87 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.87.87 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.87.87 0 0 1 .52 1.255l-.16.292c-.892 1.64.902 3.434 2.541 2.54l.292-.159a.87.87 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.87.87 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.87.87 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.87.87 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.87.87 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.87 1.87 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.87 1.87 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.87 1.87 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.87 1.87 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.87 1.87 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.87 1.87 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.87 1.87 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.87 1.87 0 0 0 2.692-1.115z"/></svg>',
+      eye: '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="#14060A"><path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/><path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/></svg>',
+      share: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="#14060A"><path d="M13.5 1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M11 2.5a2.5 2.5 0 1 1 .603 1.628l-6.718 3.12a2.5 2.5 0 0 1 0 1.504l6.718 3.12a2.5 2.5 0 1 1-.488.876l-6.718-3.12a2.5 2.5 0 1 1 0-3.256l6.718-3.12A2.5 2.5 0 0 1 11 2.5m-8.5 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m11 5.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3"/></svg>',
+      people: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="#14060A"><path d="M15 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1zm-7.978-1A.26.26 0 0 1 7 12.996c.001-.264.167-1.03.76-1.72C8.312 10.629 9.282 10 11 10c1.717 0 2.687.63 3.24 1.276.593.69.758 1.457.76 1.72l-.008.002a.3.3 0 0 1-.014.002zM11 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4m3-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6.936 9.28a6 6 0 0 0-1.23-.247A7 7 0 0 0 5 9c-4 0-5 3-5 4q0 1 1 1h4.216A2.24 2.24 0 0 1 5 13c0-1.01.377-2.042 1.09-2.904.243-.294.526-.569.846-.816M4.92 10A5.5 5.5 0 0 0 4 13H1c0-.26.164-1.03.76-1.724.545-.636 1.492-1.256 3.16-1.275ZM1.5 5.5a3 3 0 1 1 6 0 3 3 0 0 1-6 0m3-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4"/></svg>',
+      upload: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="#14060A"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/><path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708z"/></svg>',
+    };
+
+    const SERVICE_TASKS = {
+      marketplace: {
+        title: 'Marketplace tasks',
+        tasks: [
+          { key: 'store',     icon: ICONS.shop,   label: 'Store page',
+            desc: '<span>Customize your </span><span class="font-semibold">brand story</span><span> and visuals</span>',
+            priority: 'Required', priorityVariant: 'error',
+            action: 'Set up store page',  actionIcon: ICONS.shop,  href: 'store-page.html' },
+          { key: 'products',  icon: ICONS.box,    label: 'Catalogue',
+            desc: '<span>Add at least </span><span class="font-semibold">10 products</span><span> to go live</span>',
+            priority: 'Required', priorityVariant: 'error',
+            action: 'Add products',       actionIcon: ICONS.plus,  href: 'products.html' },
+          { key: 'shipping',  icon: ICONS.truck,  label: 'Shipping',
+            desc: '<span>Set </span><span class="font-semibold">rates</span><span> and </span><span class="font-semibold">minimum order amount</span>',
+            priority: 'Required', priorityVariant: 'error',
+            action: 'Configure shipping', actionIcon: ICONS.gear,  href: '#' },
+          { key: 'preview',   icon: ICONS.rocket, label: 'Preview & Launch',
+            desc: '<span>Review your store and </span><span class="font-semibold">go live on Ankorstore</span>',
+            priority: 'Final step', priorityVariant: 'info',
+            action: 'Preview & launch',   actionIcon: ICONS.eye,   href: 'preview-launch.html' },
+        ],
+      },
+      marketplace_live: {
+        title: 'Marketplace tasks',
+        tasks: [
+          { key: 'activate_products', icon: ICONS.box, label: 'Product activation',
+            desc: '<span class="font-semibold">30 products</span><span> pending activation &mdash; review to publish them on the marketplace</span>',
+            priority: 'Action needed', priorityVariant: 'error',
+            action: 'Review products', actionIcon: ICONS.arrowRight, href: 'products.html' },
+          { key: 'share_link', icon: ICONS.share, label: 'Share your shop',
+            desc: '<span>Share your </span><span class="font-semibold">e-shop link</span><span> with your network to drive first orders</span>',
+            priority: 'Recommended', priorityVariant: 'info',
+            action: 'Get share link', actionIcon: ICONS.share, href: '#' },
+          { key: 'import_network', icon: ICONS.people, label: 'Import your network',
+            desc: '<span>Upload your </span><span class="font-semibold">existing retailers</span><span> to invite them to shop on Ankorstore</span>',
+            priority: 'Recommended', priorityVariant: 'info',
+            action: 'Import contacts', actionIcon: ICONS.upload, href: '#' },
+        ],
+      },
+      factoring: {
+        title: 'Factoring tasks',
+        tasks: [
+          { key: 'aria_verif', icon: ICONS.shield, label: 'Aria verification',
+            desc: '<span>Complete </span><span class="font-semibold">identity verification</span><span> with our partner Aria</span>',
+            priority: 'Required', priorityVariant: 'error',
+            action: 'Start verification', actionIcon: ICONS.arrowRight, href: '#' },
+          { key: 'aria_tc',    icon: ICONS.file,   label: 'Sign T&C',
+            desc: '<span>Review and sign the </span><span class="font-semibold">Aria terms &amp; conditions</span>',
+            priority: 'Required', priorityVariant: 'error',
+            action: 'Sign T&C',           actionIcon: ICONS.pencil, href: '#' },
+          { key: 'create_order', icon: ICONS.cart, label: 'Create order',
+            desc: '<span>Generate your </span><span class="font-semibold">first factoring order</span><span> to activate payouts</span>',
+            priority: 'Final step', priorityVariant: 'info',
+            action: 'Create order',       actionIcon: ICONS.plus,   href: '#' },
+        ],
+      },
+    };
+
+
+    // If the brand asked for auto-import during onboarding, morph the Catalogue task
+    // into a "Review products" variant — they don't need to add products from scratch.
+    (function applyAutoImportTaskVariant() {
+      try {
+        if (localStorage.getItem('ankorstore.autoImport') !== 'yes') return;
+        const t = SERVICE_TASKS.marketplace.tasks.find(function (x) { return x.key === 'products'; });
+        if (t) {
+          t.label       = 'Catalogue';
+          t.desc        = '<span>Review </span><span class="font-semibold">42 products</span><span> imported from your website</span>';
+          t.action      = 'Review products';
+          t.actionIcon  = ICONS.arrowRight;
+        }
+      } catch (e) {}
+    })();
+
+    let CURRENT_SERVICE = null;
+
+    function getCompleted() {
+      try { return JSON.parse(localStorage.getItem('ankorstore.tasks') || '[]'); } catch (e) { return []; }
+    }
+
+    function buildTaskRow(t, isDone) {
+      const badge = isDone
+        ? '<span class="priority-badge bg-lime rounded-[4px] overflow-hidden px-[8px] py-[2px] flex gap-[4px] items-center justify-center font-poppins font-semibold text-[12px] leading-[16px] tracking-[0.096px] text-accent whitespace-nowrap"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 16 16" fill="#517070"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/></svg> Done</span>'
+        : (t.priorityVariant === 'error'
+            ? '<span class="priority-badge bg-error100 rounded-[4px] overflow-hidden px-[8px] py-[2px] flex gap-[4px] items-center justify-center font-poppins font-semibold text-[12px] leading-[16px] tracking-[0.096px] text-error700 whitespace-nowrap">' + t.priority + '</span>'
+            : '<span class="priority-badge bg-info300 rounded-[4px] overflow-hidden px-[8px] py-[2px] flex gap-[4px] items-center justify-center font-poppins font-semibold text-[12px] leading-[16px] tracking-[0.096px] text-info700 whitespace-nowrap">' + t.priority + '</span>');
+
+      const actionTag = t.href && t.href !== '#' ? 'a href="' + t.href + '"' : 'button';
+      const actionClose = t.href && t.href !== '#' ? 'a' : 'button';
+      const action = '<' + actionTag + ' class="btn-sec bg-white border border-n700 rounded-full h-[32px] px-[12px] py-[6px] flex items-center justify-center">'
+        + '<span class="flex gap-[4px] items-center justify-center">'
+        + '<span class="w-[14px] h-[14px] flex items-center justify-center">' + t.actionIcon + '</span>'
+        + '<span class="font-poppins text-[14px] leading-[20px] text-primary whitespace-nowrap">' + t.action + '</span>'
+        + '</span></' + actionClose + '>';
+
+      const rowStyle = isDone ? 'style="opacity:0.62"' : '';
+      return '<div class="flex items-start w-full h-[56px] task-row" data-task="' + t.key + '" ' + rowStyle + '>'
+        +   '<div class="w-[237px] h-[56px] bg-white border-b border-n100 flex items-center">'
+        +     '<div class="flex flex-1 h-full items-center px-[16px] py-[8px]">'
+        +       '<div class="flex gap-[4px] items-center">'
+        +         '<div class="w-4 h-4 flex items-center justify-center">' + t.icon + '</div>'
+        +         '<span class="font-poppins text-[14px] leading-[20px] text-primary whitespace-nowrap">' + t.label + '</span>'
+        +       '</div>'
+        +     '</div>'
+        +   '</div>'
+        +   '<div class="w-[408px] h-[56px] bg-white border-b border-n100 flex flex-col items-start justify-center">'
+        +     '<div class="flex flex-1 items-center px-[16px]">'
+        +       '<p class="font-poppins text-[14px] leading-[20px] text-primary whitespace-nowrap">' + t.desc + '</p>'
+        +     '</div>'
+        +   '</div>'
+        +   '<div class="w-[159px] h-[56px] bg-white border-b border-n100 flex flex-col items-start justify-center">'
+        +     '<div class="flex flex-1 items-center px-[16px] py-[24px]">' + badge + '</div>'
+        +   '</div>'
+        +   '<div class="w-[263px] h-[56px] bg-white border-b border-n100 flex flex-col items-start justify-center">'
+        +     '<div class="flex flex-1 flex-col items-start justify-center px-[16px] w-full">' + action + '</div>'
+        +   '</div>'
+        + '</div>';
+    }
+
+    function renderServiceTasks(service) {
+      // Marketplace flips to its live-state task set once the brand has launched
+      if (service === 'marketplace' && getCompleted().indexOf('preview') !== -1) service = 'marketplace_live';
+      const cfg = SERVICE_TASKS[service];
+      if (!cfg) return;
+      const completed = getCompleted();
+      const container = document.getElementById('tasks-container');
+      // Header row is static in the page — we only render data rows here.
+      container.innerHTML = cfg.tasks.map(t => buildTaskRow(t, completed.indexOf(t.key) !== -1)).join('');
+
+      // Update title
+      const titleEl = document.getElementById('task-section-title');
+      if (titleEl) titleEl.textContent = cfg.title;
+
+      // Progress numbers
+      const done = cfg.tasks.filter(t => completed.indexOf(t.key) !== -1).length;
+      const total = cfg.tasks.length;
+      const cEl = document.getElementById('completed-count');     if (cEl) cEl.textContent = String(done);
+      const tEl = document.getElementById('total-count');         if (tEl) tEl.textContent = String(total);
+      const bar = document.getElementById('progress-bar');        if (bar) bar.style.width = Math.min(100, (done/total*100)) + '%';
+    }
+
+    function updateServiceCardStates() {
+      const completed = getCompleted();
+      ['marketplace', 'factoring'].forEach(svc => {
+        const cfg = SERVICE_TASKS[svc];
+        const card = document.querySelector('.service-card[data-service="' + svc + '"]');
+        if (!cfg || !card) return;
+        const done = cfg.tasks.filter(t => completed.indexOf(t.key) !== -1).length;
+        const total = cfg.tasks.length;
+        const allDone = done === total;
+        card.classList.toggle('service-active', allDone);
+        // Progress bar + count
+        const countEl = card.querySelector('.svc-progress-count');
+        const fillEl  = card.querySelector('.svc-progress-fill');
+        if (countEl) countEl.textContent = done + ' of ' + total;
+        if (fillEl)  fillEl.style.width = (total === 0 ? 0 : done / total * 100) + '%';
+        // CTA label: onboarded → "Manage my service"; else → "Onboard to the service"
+        const ctaEl = card.querySelector('.svc-cta');
+        if (ctaEl) ctaEl.textContent = allDone ? 'Manage my service' : 'Onboard to the service';
+      });
+    }
+
+    function openService(service, el) {
+      CURRENT_SERVICE = service;
+      try { localStorage.setItem('ankorstore.currentService', service); } catch (e) {}
+      renderServiceTasks(service);
+      // Card selected state — use `filter: drop-shadow` since Tailwind's ring/shadow
+      // utility forcefully overrides box-shadow on every element.
+      const LIFT = 'drop-shadow(0 14px 22px rgba(20, 6, 10, 0.14)) drop-shadow(0 4px 8px rgba(20, 6, 10, 0.06))';
+      document.querySelectorAll('.service-card').forEach(c => { c.classList.remove('selected'); c.style.removeProperty('filter'); });
+      if (el) { el.classList.add('selected'); el.style.setProperty('filter', LIFT, 'important'); }
+      const card = document.getElementById('setup-tasks-section');
+      if (!card) return;
+      const wasHidden = card.classList.contains('hidden-setup');
+      card.classList.remove('hidden-setup');
+      if (wasHidden) {
+        card.classList.add('reveal');
+        setTimeout(() => { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
+      }
+    }
+
+    // On load:
+    //  - refresh per-service states
+    //  - hide the "Which service do you want to onboard?" heading once anything is done
+    //  - if the brand is coming back from an inner onboarding page, keep its task panel OPEN
+    (function () {
+      updateServiceCardStates();
+      const completed = getCompleted();
+      const heading = document.getElementById('onboarding-question');
+      if (heading && completed.length > 0) heading.classList.add('hidden-question');
+      let choice = null;
+      try { choice = localStorage.getItem('ankorstore.onboardingChoice'); } catch (e) {}
+      if (choice && choice !== 'later') {
+        const card = document.querySelector('.service-card[data-service="' + choice + '"]');
+        if (card) {
+          card.classList.add('selected');
+          card.style.setProperty('filter', 'drop-shadow(0 14px 22px rgba(20, 6, 10, 0.14)) drop-shadow(0 4px 8px rgba(20, 6, 10, 0.06))', 'important');
+        }
+      }
+      // Auto-open the last-opened service when returning from an inner page
+      let cur = null;
+      try { cur = localStorage.getItem('ankorstore.currentService'); } catch (e) {}
+      if (cur && SERVICE_TASKS[cur]) {
+        const card = document.querySelector('.service-card[data-service="' + cur + '"]');
+        if (card) openService(cur, card);
+      }
+    })();
+
+  
+
+
+    // ===== Service info drawer =====
+    const SERVICE_INFO = {
+      factoring: {
+        title: 'Factoring',
+        subtitle: 'Get paid upfront. Let Aria handle the rest.',
+        sections: [
+          { title: 'How it works',
+            body: 'Offer up to 60 days payment terms to your direct clients while getting paid upfront by Ankorstore. Aria, our factoring partner, verifies and collects payment on your behalf.' },
+          { title: 'What you get',
+            bullets: [
+              'Ankorstore pays you within 24h of invoicing',
+              'Zero collection risk on your side',
+              'Your retailers get flexible payment options they love',
+            ] },
+          { title: 'Pricing',
+            body: 'A flat 2% fee on each invoice covered by factoring. No setup fee, no monthly subscription.' },
+          { title: 'Requirements',
+            bullets: [
+              'Identity verification via Aria',
+              'Signed T&C with Aria',
+              'Active Ankorstore seller account',
+            ] },
+        ],
+        cta: { label: 'Start factoring setup', href: '#' },
+      },
+      marketplace: {
+        title: 'Marketplace',
+        subtitle: 'Reach 40,000+ independent retailers across Europe.',
+        sections: [
+          { title: 'How it works',
+            body: 'List your products on the Ankorstore marketplace — independent boutiques discover, order, and resell your brand to their customers. We handle the platform, payments, and retailer trust.' },
+          { title: 'What you get',
+            bullets: [
+              '40,000+ active European retailers',
+              'Guaranteed payment — we cover retailer risk',
+              '60-day payment terms for retailers, paid upfront to you',
+              'Built-in shipping labels and order tracking',
+            ] },
+          { title: 'Pricing',
+            body: 'A commission on each order (varies by category). No listing fees, no monthly subscription.' },
+          { title: 'Who it is for',
+            body: 'Brands with a differentiated, retailer-ready catalogue — minimum 10 products with clear pricing and imagery.' },
+        ],
+        cta: { label: 'Continue onboarding', href: '#' },
+      },
+      fulfillment: {
+        title: 'Fulfillment by Ankorstore',
+        subtitle: 'Ship faster. Scale smoother.',
+        sections: [
+          { title: 'How it works',
+            body: 'Send us your inventory — we store it in our European warehouse and ship orders directly to retailers within 24 hours. You focus on making, we handle the logistics.' },
+          { title: 'What you get',
+            bullets: [
+              '24h dispatch on all orders',
+              'Lower shipping costs through consolidated freight',
+              'Automated returns handling',
+              'Real-time inventory visibility from your dashboard',
+            ] },
+          { title: 'Pricing',
+            body: 'Monthly storage fee based on pallet space, plus a per-order picking fee. Custom quotes for higher-volume brands.' },
+          { title: 'Eligibility',
+            body: 'Currently accepting brands with 500+ SKUs and predictable monthly order volume. Our team will review and onboard you personally.' },
+        ],
+        cta: { label: 'Get in touch with our team', href: 'mailto:fulfillment@ankorstore.com' },
+      },
+    };
+
+    function infoEsc(s) {
+      return String(s).replace(/[&<>"\']/g, function (ch) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]; });
+    }
+
+    function openServiceInfo(service) {
+      const cfg = SERVICE_INFO[service];
+      if (!cfg) return;
+      const drawer = document.getElementById('info-drawer');
+      drawer.innerHTML = buildServiceInfoContent(cfg);
+      document.getElementById('info-drawer-backdrop').classList.add('open');
+      drawer.classList.add('open');
+    }
+
+    function closeInfoDrawer() {
+      document.getElementById('info-drawer-backdrop').classList.remove('open');
+      document.getElementById('info-drawer').classList.remove('open');
+    }
+
+    function buildServiceInfoContent(cfg) {
+      let out = '<div class="info-drawer-header">'
+        + '<div><h3>' + infoEsc(cfg.title) + '</h3><p class="info-sub">' + infoEsc(cfg.subtitle) + '</p></div>'
+        + '<button onclick="closeInfoDrawer()" class="icon-btn w-[32px] h-[32px] flex items-center justify-center rounded-full hover:bg-n200 flex-shrink-0">'
+        + '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="#14060A"><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708"/></svg>'
+        + '</button></div>';
+      out += '<div class="info-drawer-body">';
+      cfg.sections.forEach(function (s) {
+        out += '<div class="info-section">';
+        out += '<div class="info-section-title">' + infoEsc(s.title) + '</div>';
+        if (s.body) out += '<p class="info-body">' + infoEsc(s.body) + '</p>';
+        if (s.bullets) {
+          out += '<ul class="info-bullets">';
+          s.bullets.forEach(function (b) { out += '<li>' + infoEsc(b) + '</li>'; });
+          out += '</ul>';
+        }
+        out += '</div>';
+      });
+      out += '</div>';
+      if (cfg.cta) {
+        out += '<div class="info-drawer-footer">'
+          + '<a href="' + infoEsc(cfg.cta.href) + '" class="btn-primary" onclick="closeInfoDrawer()" style="height:40px;padding:0 22px;font-size:13px">' + infoEsc(cfg.cta.label) + '</a>'
+          + '</div>';
+      }
+      return out;
+    }
+
+  </script>
+
+  <!-- Service info drawer (v2) -->
+  <div id="info-drawer-backdrop" class="info-drawer-backdrop" onclick="closeInfoDrawer()"></div>
+  <div id="info-drawer" class="info-drawer"></div>
+
+</body>
+</html>

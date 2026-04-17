@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1440, initial-scale=1.0" />
+<title>Edit my shop — Ankorstore</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Work+Sans:wght@700&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          poppins: ['Poppins', 'sans-serif'],
+          work: ['"Work Sans"', 'sans-serif'],
+        },
+        colors: {
+          warm: '#FBF8F3',
+          primary: '#14060A',
+          accent: '#517070',
+          n100: '#F9F9F9',
+          n200: '#F0F0F0',
+          n300: '#E6E6E6',
+          n400: '#B3B3B3',
+          n700: '#808080',
+          n800: '#4D4D4D',
+          error100: '#FEF0F0',
+          error700: '#D41646',
+          info100: '#F1F7FE',
+          info300: '#D6E2FA',
+          info700: '#0B00F4',
+          lime: '#F8FCE9',
+        },
+      },
+    },
+  };
+</script>
+<style>
+  html, body { font-family: 'Poppins', sans-serif; background: #FBF8F3; }
+  .nav-item { transition: background-color 120ms ease; cursor: pointer; }
+  .nav-item:hover { background-color: #FBF8F3; }
+  .nav-item.active { background-color: #FBF8F3; }
+  .nav-item.active .nav-label { color: #517070; font-weight: 600; }
+  .btn-sec { transition: background-color 120ms ease, border-color 120ms ease; cursor: pointer; }
+  .btn-sec:hover { background-color: #F9F9F9; }
+  .icon-btn { cursor: pointer; }
+  .icon-btn:hover { opacity: 0.7; }
+
+  /* Banner with dark bokeh lights */
+  .bokeh-banner {
+    background:
+      radial-gradient(circle at 16% 30%, rgba(255, 195, 110, 0.55) 0%, transparent 5%),
+      radial-gradient(circle at 78% 62%, rgba(255, 220, 130, 0.48) 0%, transparent 7%),
+      radial-gradient(circle at 62% 28%, rgba(255, 170, 100, 0.42) 0%, transparent 4%),
+      radial-gradient(circle at 34% 78%, rgba(150, 195, 255, 0.38) 0%, transparent 6%),
+      radial-gradient(circle at 88% 20%, rgba(120, 160, 255, 0.32) 0%, transparent 5%),
+      radial-gradient(circle at 48% 50%, rgba(200, 170, 140, 0.22) 0%, transparent 8%),
+      radial-gradient(circle at 8% 80%, rgba(255, 200, 120, 0.3) 0%, transparent 4%),
+      radial-gradient(circle at 70% 85%, rgba(180, 200, 255, 0.25) 0%, transparent 5%),
+      linear-gradient(135deg, #0a1530 0%, #1a2550 50%, #0a152c 100%);
+  }
+
+  /* Chip/pill overlay button on images */
+  .chip-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 28px; padding: 0 12px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(20, 6, 10, 0.08);
+    border-radius: 999px;
+    font-size: 12px; font-weight: 500;
+    color: #14060A;
+    backdrop-filter: blur(4px);
+    transition: background 120ms ease, transform 120ms ease;
+    cursor: pointer;
+  }
+  .chip-btn:hover { background: #fff; transform: translateY(-0.5px); }
+
+  /* Brand tile gradients */
+  .tile-zenarome {
+    background:
+      radial-gradient(circle at 30% 70%, rgba(180, 210, 170, 0.3) 0%, transparent 40%),
+      linear-gradient(160deg, #1a2820 0%, #2d4435 45%, #1a2820 100%);
+  }
+  .tile-bacanha {
+    background:
+      radial-gradient(circle at 70% 30%, rgba(255, 180, 160, 0.35) 0%, transparent 45%),
+      linear-gradient(135deg, #e8a89a 0%, #d88877 55%, #c46f5d 100%);
+  }
+  .tile-juste {
+    background:
+      radial-gradient(circle at 50% 60%, rgba(235, 215, 190, 0.4) 0%, transparent 40%),
+      linear-gradient(135deg, #e8dcc8 0%, #d4c2a8 55%, #bfa98a 100%);
+  }
+  .tile-hindbag {
+    background:
+      radial-gradient(circle at 40% 40%, rgba(230, 160, 110, 0.3) 0%, transparent 45%),
+      linear-gradient(160deg, #d08a5e 0%, #b56d42 55%, #8f5230 100%);
+  }
+
+  /* Input field */
+  .text-input {
+    width: 100%; height: 40px; padding: 0 14px;
+    background: #fff;
+    border: 1px solid #E6E6E6;
+    border-radius: 8px;
+    font-size: 14px; color: #14060A;
+    font-family: 'Poppins', sans-serif;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+  .text-input::placeholder { color: #B3B3B3; }
+  .text-input:focus { outline: none; border-color: #517070; box-shadow: 0 0 0 3px rgba(81,112,112,0.12); }
+
+  .card {
+    background: #fff;
+    border: 1px solid #CCCCCC;
+    border-radius: 8px;
+  }
+
+  /* Setup tracker — shared across pages */
+  .setup-tracker { display: inline-flex; align-items: center; gap: 4px; padding: 8px 14px; background: #fff; border: 1px solid #E6E6E6; border-radius: 999px; box-shadow: 0 1px 2px rgba(20,6,10,0.02); }
+  .track-step { display: inline-flex; align-items: center; gap: 8px; padding: 2px 8px; border-radius: 999px; text-decoration: none; transition: background 150ms ease; }
+  .track-step[href]:hover { background: #FBF8F3; }
+  .track-step[aria-disabled="true"] { cursor: default; pointer-events: none; opacity: 0.75; }
+  .track-dot { width: 20px; height: 20px; border-radius: 999px; background: #F0F0F0; color: #808080; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; transition: all 200ms ease; }
+  .track-step.done .track-dot { background: #517070; color: #fff; }
+  .track-step.current .track-dot { background: #14060A; color: #fff; box-shadow: 0 0 0 4px rgba(20,6,10,0.08); }
+  .track-label { font-size: 12px; color: #808080; font-weight: 500; white-space: nowrap; }
+  .track-step.done .track-label { color: #517070; }
+  .track-step.current .track-label { color: #14060A; font-weight: 600; }
+  .track-line { width: 22px; height: 2px; background: #F0F0F0; border-radius: 1px; flex-shrink: 0; transition: background 250ms ease; }
+  .track-line.done { background: #517070; }
+
+
+  /* v2 sidebar (new menu) */
+  .nav-item .nav-icon { color: #14060A; transition: color 120ms ease; }
+  .nav-item .nav-label { color: #14060A; }
+  .nav-item.active .nav-icon { color: #517070; }
+  .nav-item.active .nav-label { color: #517070; font-weight: 600; }
+  .nav-item.active .nav-chevron { color: #517070; }
+  .nav-item:hover:not(.active) .nav-icon { color: #517070; }
+  .nav-sub { padding: 5px 12px; font-family: 'Poppins', sans-serif; font-size: 14px; line-height: 20px; color: #14060A; border-radius: 6px; text-decoration: none; transition: all 120ms ease; }
+  .nav-sub:hover { background-color: #FBF8F3; color: #517070; }
+
+</style>
+</head>
+<body class="min-h-screen bg-warm">
+
+  <!-- ============ NAVIGATION HEADER ============ -->
+  <header class="absolute top-0 left-0 w-full bg-white pt-[20px] flex flex-col items-center gap-[19px] z-20">
+    <div class="flex items-center justify-between pl-[32px] w-full">
+      <div class="h-[32px] w-[216.462px] flex items-center">
+        <a href="dashboard.html" class="font-work font-bold text-[26px] tracking-tight text-primary leading-none select-none hover:opacity-80 transition-opacity">ankorstore</a>
+      </div>
+      <div class="flex items-center justify-end px-[24px]">
+        <div class="flex items-center gap-[24px]">
+          <button class="icon-btn flex items-center justify-center w-6 h-6" aria-label="Notifications">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="20" viewBox="0 0 16 16" fill="#14060A"><path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2M8 1.918l-.797.161A4 4 0 0 0 4 6c0 .628-.134 2.197-.459 3.742-.16.767-.376 1.566-.663 2.258h10.244c-.287-.692-.502-1.49-.663-2.258C12.134 8.197 12 6.628 12 6a4 4 0 0 0-3.203-3.92zM14.22 12c.223.447.481.801.78 1H1c.299-.199.557-.553.78-1C2.68 10.2 3 6.88 3 6c0-2.42 1.72-4.44 4.005-4.901a1 1 0 1 1 1.99 0A5 5 0 0 1 13 6c0 .88.32 4.2 1.22 6"/></svg>
+          </button>
+          <button class="icon-btn relative" aria-label="Account">
+            <div class="w-6 h-6 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="#14060A"><path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/></svg>
+            </div>
+            <span class="absolute -top-[9px] -left-[9px] w-[18px] h-[18px] rounded-full bg-[#D41646] flex items-center justify-center font-work font-bold text-[9px] text-white leading-none">3</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="h-px w-[1440px] bg-n200"></div>
+  </header>
+
+  <!-- ============ LEFT NAVIGATION PANEL ============ -->
+  <aside class="absolute top-[71px] left-0 w-[240px] bg-white border border-n200 flex flex-col min-h-[calc(100vh-71px)]">
+    <nav class="flex-1 flex flex-col px-[8px] pt-[20px] pb-[20px] w-full">
+
+        <a href="dashboard.html" class="nav-item flex items-center px-[10px] py-[7px] rounded-md w-full">
+          <span class="nav-icon w-5 h-5 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M6.5 14.5v-3.505c0-.245.25-.495.5-.495h2c.25 0 .5.25.5.5v3.5a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 6.793V2.5a.5.5 0 0 0-.5-.5h-2a.5.5 0 0 0-.5.5v1.293L8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5"/></svg></span>
+          <span class="nav-label flex-1 font-poppins text-[14px] leading-[20px] ml-[12px]">Dashboard</span>
+          <span class="nav-chevron text-n700 flex items-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/></svg></span>
+        </a>
+        <a href="#" class="nav-item flex items-center px-[10px] py-[7px] rounded-md w-full">
+          <span class="nav-icon w-5 h-5 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M4.98 4a.5.5 0 0 0-.39.188L1.54 8H6a.5.5 0 0 1 .5.5 1.5 1.5 0 1 0 3 0A.5.5 0 0 1 10 8h4.46l-3.05-3.812A.5.5 0 0 0 11.02 4zm-1.17-.437A1.5 1.5 0 0 1 4.98 3h6.04a1.5 1.5 0 0 1 1.17.563l3.7 4.625a.5.5 0 0 1 .106.374l-.39 3.124A1.5 1.5 0 0 1 14.117 13H1.883a1.5 1.5 0 0 1-1.489-1.314l-.39-3.124a.5.5 0 0 1 .106-.374zM1.149 9l.34 2.562a.5.5 0 0 0 .494.438h12.034a.5.5 0 0 0 .494-.438L14.85 9H10.45a2.5 2.5 0 0 1-4.9 0z"/></svg></span>
+          <span class="nav-label flex-1 font-poppins text-[14px] leading-[20px] ml-[12px]">Orders</span>
+          <span class="nav-chevron text-n700 flex items-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/></svg></span>
+        </a>
+        <a href="#" class="nav-item flex items-center px-[10px] py-[7px] rounded-md w-full">
+          <span class="nav-icon w-5 h-5 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.5-6.923c-.67.204-1.335.82-1.887 1.855A8 8 0 0 0 5.145 4H7.5zM4.09 4a9.3 9.3 0 0 1 .64-1.539 7 7 0 0 1 .597-.933A7.03 7.03 0 0 0 1.18 4zm-.582 3.5c.03-.877.138-1.718.312-2.5H.845a7 7 0 0 0-.822 2.5zM4.847 5a12.5 12.5 0 0 0-.338 2.5H7.5V5zM8.5 5v2.5h2.99a12.5 12.5 0 0 0-.337-2.5zM4.51 8.5a12.5 12.5 0 0 0 .337 2.5H7.5V8.5zm3.99 0V11h2.653c.187-.765.306-1.608.338-2.5zM5.145 12q.208.58.468 1.068c.552 1.035 1.218 1.65 1.887 1.855V12zm.182 2.472a7 7 0 0 1-.597-.933A9.3 9.3 0 0 1 4.09 12H1.18a7 7 0 0 0 4.147 2.472M3.822 11a13.4 13.4 0 0 1-.312-2.5h-2.64a7 7 0 0 0 .822 2.5zm6.853 3.472A7 7 0 0 0 14.82 12h-2.91a9.3 9.3 0 0 1-.64 1.539 7 7 0 0 1-.595.933M8.5 12v2.923c.67-.204 1.335-.82 1.887-1.855q.26-.487.468-1.068zm3.68-1h2.64a7 7 0 0 0 .822-2.5h-3.173a13.4 13.4 0 0 1-.312 2.5zm.5-5a13.4 13.4 0 0 1 .312 2.5h3.173a7 7 0 0 0-.822-2.5zM11.91 4q-.206-.578-.468-1.068c-.552-1.035-1.218-1.65-1.887-1.855V4zm.653-1.536A7 7 0 0 1 14.82 4h-2.91a9.3 9.3 0 0 0-.639-1.539 7 7 0 0 0-.597-.933"/></svg></span>
+          <span class="nav-label flex-1 font-poppins text-[14px] leading-[20px] ml-[12px]">My Network</span>
+          <span class="nav-chevron text-n700 flex items-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/></svg></span>
+        </a>
+        <a href="products.html" class="nav-item flex items-center px-[10px] py-[7px] rounded-md w-full">
+          <span class="nav-icon w-5 h-5 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5 4 4.414 9.846 2zM14 4.414 8.5 6.586v7.794l5.224-2.09a.5.5 0 0 0 .276-.447zM7.5 14.38V6.586L1.5 4.414v7.354a.5.5 0 0 0 .314.464zm-6-11.273c-.81.296-1 .817-1 1.207v7.354c0 .691.4 1.327 1.007 1.614l6 2.571a1.5 1.5 0 0 0 .986 0l6-2.571A1.75 1.75 0 0 0 15 11.768V4.414c0-.39-.19-.911-1-1.207L8.186 1.113a1.5 1.5 0 0 0-.372 0z"/></svg></span>
+          <span class="nav-label flex-1 font-poppins text-[14px] leading-[20px] ml-[12px]">Products</span>
+          <span class="nav-chevron text-n700 flex items-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/></svg></span>
+        </a>
+        <a href="store-page.html" class="nav-item flex items-center px-[10px] py-[7px] rounded-md w-full active">
+          <span class="nav-icon w-5 h-5 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M2.97 1.35A1 1 0 0 1 3.73 1h8.54a1 1 0 0 1 .76.35l2.609 3.044A1.5 1.5 0 0 1 16 5.37v.255a2.375 2.375 0 0 1-4.25 1.458A2.37 2.37 0 0 1 9.875 8 2.37 2.37 0 0 1 8 7.083 2.37 2.37 0 0 1 6.125 8a2.37 2.37 0 0 1-1.875-.917A2.375 2.375 0 0 1 0 5.625V5.37a1.5 1.5 0 0 1 .361-.976zM1.5 8.5A.5.5 0 0 1 2 9v6h12V9a.5.5 0 0 1 1 0v6h.5a.5.5 0 0 1 0 1H.5a.5.5 0 0 1 0-1H1V9a.5.5 0 0 1 .5-.5"/></svg></span>
+          <span class="nav-label flex-1 font-poppins text-[14px] leading-[20px] ml-[12px]">Edit my shop</span>
+          
+        </a>
+        <a href="#" class="nav-item flex items-center px-[10px] py-[7px] rounded-md w-full">
+          <span class="nav-icon w-5 h-5 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M2.678 11.894a1 1 0 0 1 .287.801 11 11 0 0 1-.398 2c1.395-.323 2.247-.697 2.634-.893a1 1 0 0 1 .71-.074A8 8 0 0 0 8 14c3.996 0 7-2.807 7-6s-3.004-6-7-6-7 2.808-7 6c0 1.468.617 2.83 1.678 3.894m-.493 3.905a22 22 0 0 1-.713.129c-.2.032-.352-.176-.273-.362a10 10 0 0 0 .244-.637l.003-.01c.248-.72.45-1.548.524-2.319C.743 11.37 0 9.76 0 8c0-3.866 3.582-7 8-7s8 3.134 8 7-3.582 7-8 7a9 9 0 0 1-2.347-.306c-.52.263-1.639.742-3.468 1.105"/></svg></span>
+          <span class="nav-label flex-1 font-poppins text-[14px] leading-[20px] ml-[12px]">Messages</span>
+          
+        </a>
+
+        <div class="mt-auto flex flex-col">
+        <a href="#" class="nav-item flex items-center px-[10px] py-[7px] rounded-md w-full">
+          <span class="nav-icon w-5 h-5 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M14 3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM2 2a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/><path d="M2 5.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zM0 10h16v1H0z"/></svg></span>
+          <span class="nav-label flex-1 font-poppins text-[14px] leading-[20px] ml-[12px]">Payment &amp; billing</span>
+          
+        </a>
+        <a href="#" class="nav-item flex items-center px-[10px] py-[7px] rounded-md w-full">
+          <span class="nav-icon w-5 h-5 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0"/><path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.87.87 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.87.87 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.87.87 0 0 1 .52 1.255l-.16.292c-.892 1.64.902 3.434 2.541 2.54l.292-.159a.87.87 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.87.87 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.87.87 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.87.87 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.87.87 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.87 1.87 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.87 1.87 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.87 1.87 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.87 1.87 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.87 1.87 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.87 1.87 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.87 1.87 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.87 1.87 0 0 0 2.692-1.115z"/></svg></span>
+          <span class="nav-label flex-1 font-poppins text-[14px] leading-[20px] ml-[12px]">Settings</span>
+          
+        </a>
+        <a href="#" class="nav-item flex items-center px-[10px] py-[7px] rounded-md w-full">
+          <span class="nav-icon w-5 h-5 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M3.112 3.645A1.5 1.5 0 0 1 4.605 2H7a.5.5 0 0 1 .5.5v.382c0 .696-.497 1.182-.872 1.469a.5.5 0 0 0-.115.118l-.012.025L6.5 4.5v.003l.003.01q.005.015.036.053a.9.9 0 0 0 .27.194C7.09 4.9 7.51 5 8 5s.91-.1 1.19-.24a.9.9 0 0 0 .271-.194.2.2 0 0 0 .036-.054l.003-.01v-.008l-.012-.025a.5.5 0 0 0-.115-.118c-.375-.287-.872-.773-.872-1.469V2.5A.5.5 0 0 1 9 2h2.395a1.5 1.5 0 0 1 1.493 1.645L12.645 6.04a.5.5 0 0 1-.597.437l-.022-.005a2 2 0 0 0-.232-.026c-.2-.013-.48.002-.76.158-.274.152-.594.48-.815 1.162-.22.676-.235 1.154-.158 1.454.076.3.227.422.381.485.105.043.22.065.341.068l.05.001h.004a.5.5 0 0 1 .49.61l-.525 2.363A1.5 1.5 0 0 1 9.355 14H7a.5.5 0 0 1-.5-.5v-.382c0-.696.497-1.182.872-1.469a.5.5 0 0 0 .115-.118l.012-.025v-.007l-.004-.012-.036-.053a.9.9 0 0 0-.27-.195C6.91 11.1 6.49 11 6 11s-.91.1-1.19.24a.9.9 0 0 0-.271.194.2.2 0 0 0-.036.054l-.003.01v.007l.012.026a.5.5 0 0 0 .115.118c.375.287.872.773.872 1.469v.382a.5.5 0 0 1-.5.5H2.605a1.5 1.5 0 0 1-1.493-1.645l.263-2.366a.5.5 0 0 1 .596-.436l.018.003q.032.007.086.014c.076.01.183.017.303.013.243-.008.507-.075.748-.274.232-.192.49-.556.662-1.283.172-.725.119-1.18-.033-1.454a.9.9 0 0 0-.29-.314 1.2 1.2 0 0 0-.458-.183 2 2 0 0 0-.496-.014l-.018.002h-.002a.5.5 0 0 1-.58-.41L.85 3.597A1.5 1.5 0 0 1 2.35 2h2.255a1.5 1.5 0 0 1 .507 2.9 2 2 0 0 0-.302.148.2.2 0 0 0-.043.043l-.004.006v.001a.5.5 0 0 1-.63.183 1.3 1.3 0 0 1-.38-.274"/></svg></span>
+          <span class="nav-label flex-1 font-poppins text-[14px] leading-[20px] ml-[12px]">Integrations</span>
+          
+        </a>
+        <a href="#" class="nav-item flex items-center px-[10px] py-[7px] rounded-md w-full">
+          <span class="nav-icon w-5 h-5 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="M5.255 5.786a.237.237 0 0 0 .241.247h.825c.138 0 .248-.113.266-.25.09-.656.54-1.134 1.342-1.134.686 0 1.314.343 1.314 1.168 0 .635-.374.927-.965 1.371-.673.489-1.206 1.06-1.168 1.987l.003.217a.25.25 0 0 0 .25.246h.811a.25.25 0 0 0 .25-.25v-.105c0-.718.273-.927 1.01-1.486.609-.463 1.244-.977 1.244-2.056 0-1.511-1.276-2.241-2.673-2.241-1.267 0-2.655.59-2.75 2.286zm1.557 5.763c0 .533.425.927 1.01.927.609 0 1.028-.394 1.028-.927 0-.552-.42-.94-1.029-.94-.584 0-1.009.388-1.009.94"/></svg></span>
+          <span class="nav-label flex-1 font-poppins text-[14px] leading-[20px] ml-[12px]">Help Centre</span>
+          
+        </a>
+        </div>
+    </nav>
+  </aside>
+
+  <!-- ============ MAIN CONTENT ============ -->
+  <main class="absolute top-[72px] left-[240px] w-[1206px] flex flex-col gap-[20px] items-start px-[36px] py-[24px]">
+
+    <!-- Back to dashboard -->
+    <a href="dashboard.html" class="inline-flex items-center gap-[6px] font-poppins text-[13px] text-n700 hover:text-primary transition-colors" onclick="markComplete('store')">
+      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/></svg>
+      Back to dashboard
+    </a>
+
+    <!-- Page heading -->
+    <div class="flex items-start justify-between w-full">
+      <div class="flex flex-col gap-[4px]">
+        <h1 class="font-poppins font-semibold text-[28px] leading-[36px] text-primary">Personalize your store</h1>
+        <p class="font-poppins text-[14px] leading-[20px] text-n800">Add images and a store description to showcase your brand identity to retailers.</p>
+      </div>
+      <a href="#" class="btn-sec flex items-center gap-[6px] bg-white border border-n700 rounded-full h-[40px] px-[16px]">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="#14060A"><path fill-rule="evenodd" d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5"/><path fill-rule="evenodd" d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0z"/></svg>
+        <span class="font-poppins text-[14px] leading-[20px] text-primary whitespace-nowrap">View shop</span>
+      </a>
+    </div>
+
+    <!-- =========== CARD 1: Your store page =========== -->
+    <section class="card w-[1134px] flex flex-col gap-[20px] p-[24px]">
+      <div class="flex flex-col gap-[4px]">
+        <h2 class="font-poppins font-semibold text-[18px] leading-[26px] text-primary">Your store page</h2>
+        <p class="font-poppins text-[14px] leading-[20px] text-n800">Add images and a store description to personalize your store.</p>
+      </div>
+
+      <!-- Banner with logo + cover -->
+      <div class="bokeh-banner relative h-[260px] rounded-[8px] overflow-hidden">
+        <!-- Edit logo (top-left) -->
+        <button class="chip-btn absolute top-[16px] left-[16px]">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5v-.5h-.5z"/></svg>
+          Edit logo image
+        </button>
+        <!-- Logo circle -->
+        <div class="absolute top-1/2 left-[64px] -translate-y-1/2 w-[108px] h-[108px] rounded-full bg-primary flex items-center justify-center border-[3px] border-white shadow-lg">
+          <span id="logo-letter" class="font-work font-bold text-[48px] text-white leading-none">A</span>
+        </div>
+        <!-- Edit cover (bottom-right) -->
+        <button class="chip-btn absolute bottom-[16px] right-[16px]">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5v-.5h-.5z"/></svg>
+          Edit cover image
+        </button>
+      </div>
+
+      <!-- Brand name -->
+      <h3 id="brand-title" class="font-poppins font-semibold text-[24px] leading-[32px] text-primary">Brand Test DE</h3>
+
+      <!-- About + Our story -->
+      <div class="grid grid-cols-2 gap-[40px]">
+        <div class="flex flex-col gap-[12px]">
+          <h4 class="font-poppins font-semibold text-[16px] leading-[24px] text-primary">About <span id="brand-about">Brand Test DE</span></h4>
+          <ul class="list-disc pl-[20px]">
+            <li class="font-poppins text-[14px] leading-[22px] text-n800">Since <span class="text-n400">—</span></li>
+          </ul>
+        </div>
+        <div class="flex flex-col gap-[12px] items-start">
+          <h4 class="font-poppins font-semibold text-[16px] leading-[24px] text-primary">Our story</h4>
+          <p class="font-poppins text-[14px] leading-[22px] text-n800">
+            Ankorstore connects independent brands with over 40,000 curated retailers across Europe. Our marketplace helps shop owners source authentic, differentiated products — beyond what mass-market channels offer — and helps brands grow wholesale sales with simple onboarding, flexible payments and built-in logistics support.
+          </p>
+          <button class="btn-sec bg-white border border-n700 rounded-full h-[32px] px-[12px] py-[6px] flex items-center gap-[4px]">
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="#14060A"><path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5v-.5h-.5z"/></svg>
+            <span class="font-poppins text-[14px] leading-[20px] text-primary whitespace-nowrap">Edit brand story</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========== CARD 2: Intro video =========== -->
+    <section class="card w-[1134px] flex flex-col gap-[16px] p-[24px]">
+      <div class="flex flex-col gap-[4px]">
+        <h2 class="font-poppins font-semibold text-[18px] leading-[26px] text-primary flex items-baseline gap-[8px]">
+          Add an introduction video
+          <span class="font-poppins font-normal text-[13px] text-n700 tracking-normal">Optional</span>
+        </h2>
+        <p class="font-poppins text-[14px] leading-[20px] text-n800">A short video helps retailers quickly understand who you are, what you stand for, and why your brand fits their store.</p>
+      </div>
+
+      <div class="flex flex-col gap-[6px] w-full max-w-[600px]">
+        <label for="yt-input" class="font-poppins font-semibold text-[12px] leading-[16px] text-n800">YouTube video link</label>
+        <div class="flex items-center gap-[12px]">
+          <input id="yt-input" type="url" placeholder="Paste YouTube URL here" class="text-input flex-1" />
+          <button class="btn-sec bg-white border border-n700 rounded-full h-[40px] px-[16px] font-poppins text-[14px] leading-[20px] text-primary whitespace-nowrap">Add video</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========== CARD 3: Brand tile =========== -->
+    <section class="card w-[1134px] flex flex-col gap-[20px] p-[24px]">
+      <div class="flex flex-col gap-[4px]">
+        <h2 class="font-poppins font-semibold text-[18px] leading-[26px] text-primary">Brand tile</h2>
+        <p class="font-poppins text-[14px] leading-[20px] text-n800">Your brand tile appears in category pages and search results. It should reflect your brand identity without using a logo or text.</p>
+      </div>
+
+      <div class="grid grid-cols-5 gap-[16px]">
+
+        <!-- Tile 1: current brand (editable) -->
+        <div class="flex flex-col gap-[10px]">
+          <div class="bokeh-banner relative aspect-[4/5] rounded-[8px] overflow-hidden">
+            <div class="absolute inset-0 flex items-center justify-center">
+              <div class="w-[68px] h-[68px] rounded-full bg-primary flex items-center justify-center border-[2.5px] border-white shadow-lg">
+                <span id="tile-letter" class="font-work font-bold text-[28px] text-white leading-none">A</span>
+              </div>
+            </div>
+            <button class="chip-btn absolute top-[10px] left-[10px]" style="height: 26px; padding: 0 10px; font-size: 11px;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 16 16" fill="currentColor"><path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168z"/></svg>
+              Edit image
+            </button>
+          </div>
+          <p id="tile-name" class="font-poppins font-medium text-[14px] leading-[20px] text-primary">Brand Test DE</p>
+        </div>
+
+        <!-- Tile 2: ZenArome -->
+        <div class="flex flex-col gap-[10px]">
+          <div class="tile-zenarome relative aspect-[4/5] rounded-[8px] overflow-hidden flex items-center justify-center">
+            <div class="w-[44px] h-[90px] rounded-[4px] bg-gradient-to-b from-[#3d5a48] to-[#1e2d24] shadow-md opacity-85"></div>
+          </div>
+          <p class="font-poppins text-[14px] leading-[20px] text-primary">ZenArome</p>
+        </div>
+
+        <!-- Tile 3: Bacanha -->
+        <div class="flex flex-col gap-[10px]">
+          <div class="tile-bacanha relative aspect-[4/5] rounded-[8px] overflow-hidden flex items-end justify-center pb-[24px] gap-[4px]">
+            <div class="w-[22px] h-[60px] rounded-[3px] bg-gradient-to-b from-[#f5d6c8] to-[#dda28f] shadow-sm"></div>
+            <div class="w-[22px] h-[72px] rounded-[3px] bg-gradient-to-b from-[#fde8dd] to-[#e8b29e] shadow-sm"></div>
+            <div class="w-[22px] h-[60px] rounded-[3px] bg-gradient-to-b from-[#f5d6c8] to-[#dda28f] shadow-sm"></div>
+          </div>
+          <p class="font-poppins text-[14px] leading-[20px] text-primary">Bacanha</p>
+        </div>
+
+        <!-- Tile 4: Juste -->
+        <div class="flex flex-col gap-[10px]">
+          <div class="tile-juste relative aspect-[4/5] rounded-[8px] overflow-hidden flex items-end justify-center pb-[20px] gap-[5px]">
+            <div class="w-[20px] h-[64px] rounded-[10px] bg-gradient-to-b from-[#f5eadb] to-[#d6c4a4] shadow-sm"></div>
+            <div class="w-[20px] h-[76px] rounded-[10px] bg-gradient-to-b from-[#e8dcc8] to-[#b8a58a] shadow-sm"></div>
+            <div class="w-[20px] h-[64px] rounded-[10px] bg-gradient-to-b from-[#f5eadb] to-[#d6c4a4] shadow-sm"></div>
+          </div>
+          <p class="font-poppins text-[14px] leading-[20px] text-primary">Juste</p>
+        </div>
+
+        <!-- Tile 5: Hindbag -->
+        <div class="flex flex-col gap-[10px]">
+          <div class="tile-hindbag relative aspect-[4/5] rounded-[8px] overflow-hidden flex items-center justify-center">
+            <div class="w-[62px] h-[68px] relative">
+              <div class="absolute bottom-0 w-full h-[50px] rounded-[6px] bg-gradient-to-br from-[#e8c28a] to-[#a67a3c] shadow-md"></div>
+              <div class="absolute top-[6px] left-[14px] right-[14px] h-[20px] border-[3px] border-[#a67a3c] rounded-t-full"></div>
+            </div>
+          </div>
+          <p class="font-poppins text-[14px] leading-[20px] text-primary">Hindbag</p>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Mark this task as complete when navigating back
+    function markComplete(key) {
+      try {
+        const list = JSON.parse(localStorage.getItem('ankorstore.tasks') || '[]');
+        if (!list.includes(key)) list.push(key);
+        localStorage.setItem('ankorstore.tasks', JSON.stringify(list));
+        // Keep the dashboard task panel open on return
+        localStorage.setItem('ankorstore.currentService', 'marketplace');
+      } catch (e) {}
+    }
+
+    // Personalize with the onboarded brand name
+    (function () {
+      try {
+        const name = localStorage.getItem('ankorstore.brandName');
+        if (name && name.trim()) {
+          document.getElementById('brand-title').textContent = name;
+          document.getElementById('brand-about').textContent = name;
+          document.getElementById('tile-name').textContent = name;
+          const letter = name.trim().charAt(0).toUpperCase();
+          document.getElementById('logo-letter').textContent = letter;
+          document.getElementById('tile-letter').textContent = letter;
+        }
+      } catch (e) {}
+    })();
+  
+    // Setup tracker — reflect completion + current page
+    (function () {
+      const tracker = document.querySelector('.setup-tracker');
+      if (!tracker) return;
+      const current = tracker.dataset.current;
+      let completed = [];
+      try { completed = JSON.parse(localStorage.getItem('ankorstore.tasks') || '[]'); } catch (e) {}
+      const steps = tracker.querySelectorAll('.track-step');
+      const lines = tracker.querySelectorAll('.track-line');
+      const CHECK = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/></svg>';
+      steps.forEach(function (step, i) {
+        const key = step.dataset.step;
+        const isDone = completed.indexOf(key) !== -1;
+        const isCurrent = key === current && !isDone;
+        if (isDone) { step.classList.add('done'); const dot = step.querySelector('.track-dot'); if (dot) dot.innerHTML = CHECK; }
+        if (isCurrent) step.classList.add('current');
+        if (i < lines.length && isDone) lines[i].classList.add('done');
+      });
+    })();
+
+  </script>
+</body>
+</html>
